@@ -1,0 +1,38 @@
+name: Garmin sync
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garmin-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: America/Los_Angeles
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Sync Garmin
+        env:
+          SYNC_PASSPHRASE: ${{ secrets.SYNC_PASSPHRASE }}
+        run: python sync.py
+      - name: Save the encrypted files
+        run: |
+          git config user.name "body-lab-sync"
+          git config user.email "body-lab-sync@users.noreply.github.com"
+          git add data.enc tokens.enc
+          git diff --cached --quiet || git commit -m "Sync $(date +%F\ %H:%M)"
+          git push
