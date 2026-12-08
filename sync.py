@@ -14,6 +14,8 @@ import os
 import pathlib
 import sys
 import time
+import urllib.parse
+import urllib.request
 
 from crypto_box import decrypt, encrypt
 
@@ -24,6 +26,10 @@ RECENT_DAYS = 3        # always refreshed (sleep and HRV land the next morning)
 BACKFILL_PER_RUN = 10  # older missing days fetched per run, up to KEEP_DAYS
 PAUSE = 0.4            # seconds between Garmin calls, to stay polite
 STRENGTH = {"strength_training", "indoor_strength", "hiit"}  # logged in Hevy/Lyfta instead
+LB = 2.20462
+LYFTA_URL = "https://my.lyfta.app/api/v1/workouts"
+LYFTA_DEFAULT_UNIT = os.environ.get("LYFTA_UNIT", "lb")  # used when Lyfta doesn't say
+LYFTA_SKIP_SET_TYPES = set()  # set_type_id values to leave out (e.g. warm-ups), once confirmed
 
 
 def dig(obj, *path):
@@ -63,6 +69,9 @@ def day_metrics(g, d: str) -> dict:
     v = dig(summary, "restingHeartRate")
     if v:
         row["restingHr"] = v
+    v = dig(summary, "totalKilocalories")
+    if v and d != dt.date.today().isoformat():  # only full days
+        row["kcalOut"] = round(v)
     v = dig(summary, "bodyBatteryAtWakeTime")
     if v is None:
         v = dig(summary, "bodyBatteryHighestValue")
@@ -116,6 +125,49 @@ def activities(g, start: str, end: str) -> list:
     return out
 
 
+def hms_minutes(text):
+    try:
+        parts = [float(x) for x in str(text).split(":")]
+    except ValueError:
+        return None
+    while len(parts) < 3:
+        parts.insert(0, 0)
+    return round(parts[0] * 60 + parts[1] + parts[2] / 60)
+
+
+def lyfta_workouts(key: str, start: str, end: str) -> list:
+    """Workouts from Lyfta's API (needs LYFTA_API_KEY), as Body Lab strength sessions."""
+    out, page = [], 1
+    while page <= 20:
+        q = urllib.parse.urlencode({"limit": 100, "page": page, "from": start, "to": end})
+        req = urllib.request.Request(f"{LYFTA_URL}?{q}", headers={"Authorization": f"Bearer {key}", "Accept": "application/json", "User-Agent": "body-lab-sync"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            body = json.load(r)
+        for w in body.get("workouts") or []:
+            unit = (w.get("weight_unit") or LYFTA_DEFAULT_UNIT).lower()
+            sets = []
+            for ex in w.get("exercises") or []:
+                name = ex.get("excercise_name") or ex.get("exercise_name") or ex.get("name") or "Exercise"
+                for st in ex.get("sets") or []:
+                    if st.get("is_completed") is False or str(st.get("set_type_id")) in LYFTA_SKIP_SET_TYPES:
+                        continue
+                    try:
+                        wt = float(st.get("weight") or 0)
+                        reps = int(float(st.get("reps") or 0))
+                    except ValueError:
+                        continue
+                    sets.append({"exercise": name, "reps": reps, "weightKg": round(wt / LB if unit == "lb" else wt, 2)})
+            date = str(w.get("workout_perform_date") or "")[:10]
+            if date and sets:
+                out.append({"id": f"lyfta-{w.get('id')}", "date": date, "type": "strength", "name": w.get("title") or "Workout",
+                            "durationMin": hms_minutes(w.get("workout_duration")), "source": "Lyfta", "sets": sets})
+        if page >= int(body.get("total_pages") or 1):
+            break
+        page += 1
+        time.sleep(1.1)  # Lyfta allows 60 requests a minute
+    return out
+
+
 def main():
     passphrase = os.environ.get("SYNC_PASSPHRASE")
     if not passphrase:
@@ -152,6 +204,19 @@ def main():
     for a in activities(g, window[13], window[0]):
         acts[a["id"]] = a
 
+    lyfta_key = os.environ.get("LYFTA_API_KEY", "").strip()
+    if lyfta_key:
+        have_lyfta = any(a.get("source") == "Lyfta" for a in acts.values())
+        start = window[13] if have_lyfta else window[-1]
+        try:
+            fresh = lyfta_workouts(lyfta_key, start, window[0])
+            acts = {k: a for k, a in acts.items() if not (a.get("source") == "Lyfta" and a["date"] >= start)}
+            for a in fresh:
+                acts[a["id"]] = a
+            print(f"Lyfta: {len(fresh)} workouts since {start}.")
+        except Exception as e:  # noqa: BLE001  Lyfta trouble must not stop the Garmin sync
+            print(f"Lyfta skipped this run: {type(e).__name__} {getattr(e, 'code', '')}", file=sys.stderr)
+
     cutoff = window[-1]
     out = {
         "source": "garmin",
@@ -163,7 +228,7 @@ def main():
         out["syncedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         DATA.write_text(encrypt(out, passphrase))
         have = sum(1 for r in out["daily"] if len(r) > 1)
-        print(f"New data: {have} days and {len(out['activities'])} cardio activities saved.")
+        print(f"New data: {have} days and {len(out['activities'])} activities saved.")
     else:
         print("No new data since the last run.")
     new_tokens = g.client.dumps()
