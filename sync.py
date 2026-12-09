@@ -98,6 +98,17 @@ def weigh_ins(g, start: str, end: str) -> dict:
         rec = {"weightKg": round(w["weight"] / 1000, 2)}  # Garmin sends grams
         if w.get("bodyFat"):
             rec["bodyFatPct"] = round(w["bodyFat"], 1)
+        # body composition from a smart scale that feeds Garmin Connect (Index scale, or a Renpho relay app)
+        scan = {}
+        for src, key, grams in (("muscleMass", "muscleKg", True), ("boneMass", "boneKg", True), ("visceralFat", "visceral", False),
+                                ("metabolicAge", "metaAge", False), ("bmi", "bmi", False)):
+            v = w.get(src)
+            if isinstance(v, (int, float)) and v > 0:
+                scan[key] = round(v / 1000, 2) if grams else round(v, 1)
+        if isinstance(w.get("bodyWater"), (int, float)) and w["bodyWater"] > 0:
+            scan["waterKg"] = round(rec["weightKg"] * w["bodyWater"] / 100, 2)
+        if scan and rec.get("bodyFatPct"):
+            rec["scan"] = scan
         out[d] = rec  # list is oldest first, so the last weigh-in of a day wins
     return out
 

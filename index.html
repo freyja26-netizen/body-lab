@@ -158,6 +158,15 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
 .steps b{display:block;font-family:var(--hud);font-size:18px;font-weight:600;margin-bottom:2px}
 @media(max-width:900px){.todayg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.foodg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.todayg{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qa label:first-child{grid-column:1/-1}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.sgrid .tile{gap:2px;padding:10px 12px}.sgrid .tile h3{margin:0;font:500 12px Barlow,sans-serif;color:var(--mute);letter-spacing:.02em}
+.sgrid .tile .v{font-family:var(--hud);font-weight:600;font-size:24px;line-height:1.1}.sgrid .tile .d{font-size:13px}
+.sform{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.sform label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.sform input{font:16px Barlow,sans-serif;min-height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);width:100%}
+.sform input.got{border-color:var(--teal);box-shadow:0 0 8px var(--glow)}
+#scanCard details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}#scanCard summary{cursor:pointer;font-weight:600;min-height:32px}
+.verdict{margin-top:10px;padding:10px 12px;border:1px solid var(--edge);border-radius:4px;background:var(--glow);font-size:15px}
 .weigh{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 .weigh .f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
 .weigh label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
@@ -243,6 +252,17 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
         <div class="hd"><h2>Body weight</h2><span class="num" id="rateNow"></span></div>
         <div id="wBody"></div>
       </section>
+      <section class="card" id="scanCard">
+        <div class="hd"><h2>Smart-scale scans</h2><span class="num" id="scanNow"></span></div>
+        <div id="scanBody"></div>
+        <label class="bigfile" style="position:relative;margin-top:12px"><input type="file" id="scanImg" accept="image/*" aria-label="Choose a Renpho report screenshot">Read a Renpho screenshot</label>
+        <p class="msg" id="scanMsg" role="status" style="margin:8px 0 0"></p>
+        <details id="scanBox"><summary>Type or check scan numbers</summary>
+          <form id="scanForm" autocomplete="off"><div class="sform" id="sFields"></div>
+          <div class="row"><button class="btn pri" type="submit">Save scan</button><button class="btn" type="button" id="sClear">Clear</button><span class="msg" id="sMsg" role="status"></span></div></form>
+        </details>
+        <p class="note">Renpho, or any scale that shows fat and muscle. The picture is read on this phone and is not uploaded anywhere. Smart scales estimate fat and muscle from a small electric current, so water and food move the numbers: scan at the same time of day, before eating or training, and trust the 4-week trend over any single scan.</p>
+      </section>
       <section class="card" id="ready"></section>
       <section class="card">
         <div class="hd"><h2>Sleep score, last 30 nights <span class="tag sampleTag">Sample</span></h2><span class="num" id="sleepNow"></span></div>
@@ -303,13 +323,14 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
   </div>
 
   <section class="card" id="import" style="margin-top:14px">
-    <div class="hd"><h2>Import from Lyfta, Hevy, MyFitnessPal or Cronometer</h2></div>
-    <label class="bigfile" style="position:relative"><input type="file" id="files" accept=".csv,text/csv,text/comma-separated-values" multiple aria-label="Choose CSV export files">Tap to choose your export files</label>
+    <div class="hd"><h2>Import from Lyfta, Hevy, Renpho, MyFitnessPal or Cronometer</h2></div>
+    <label class="bigfile" style="position:relative"><input type="file" id="files" accept=".csv,text/csv,text/comma-separated-values,image/*" multiple aria-label="Choose CSV export files or a Renpho screenshot">Tap to choose your export files</label>
     <div class="row"><span class="msg" id="impMsg" role="status"></span><label class="sub" style="margin-left:auto">Weights in the files are in <select class="s" id="fileUnit"><option value="lb">lb</option><option value="kg">kg</option></select></label></div>
     <div class="steps">
       <div><b>Lyfta, automatic</b>Add your Lyfta API key to the sync once (see "Connect Lyfta" in SETUP) and new workouts arrive every hour. Nothing to tap here.</div>
       <div><b>Lyfta, by file</b>In Lyfta, use the export option in settings (the one you used before) and save the CSV to Files. Then tap the box above and pick it.</div>
       <div><b>Hevy</b>Profile, then Settings, then Export &amp; import data, then Export workouts. Body measurements export the same way.</div>
+      <div><b>Renpho</b>A screenshot of your Body Composition Analysis Report works here or in Smart-scale scans. A Renpho CSV export works too.</div>
       <div><b>MyFitnessPal or Cronometer</b>Export your nutrition or daily summary CSV and pick it here. Each day's totals land in Food.</div>
     </div>
     <p class="note">Sessions already here are replaced, not doubled. Imported files stay on this phone.</p>
@@ -406,6 +427,9 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;t=String(t).replace(/
   const h=(rows.shift()||[]).map(x=>x.trim());return rows.filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))}
 const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function anyDate(s){s=String(s||'');let m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+  m=s.match(/(\d{4})[./](\d{1,2})[./](\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+  m=s.match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)return(m[3].length===2?'20'+m[3]:m[3])+'-'+pad(+m[1])+'-'+pad(+m[2]);
+  m=s.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/);if(m&&MON[m[1].toLowerCase()]!==undefined)return m[3]+'-'+pad(MON[m[1].toLowerCase()]+1)+'-'+pad(+m[2]);
   m=s.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/);if(m&&MON[m[2].toLowerCase()]!==undefined)return m[3]+'-'+pad(MON[m[2].toLowerCase()]+1)+'-'+pad(m[1]);
   const d=new Date(s);return isNaN(d)?null:dkey(d)}
 function hms(s){const p=String(s||'').split(':').map(Number);if(p.some(isNaN)||!p.length)return null;return p.length===3?p[0]*60+p[1]+p[2]/60:p.length===2?p[0]+p[1]/60:p[0]}
@@ -416,6 +440,17 @@ function importCSV(text,unit){
     const col=re=>k.find(h=>re.test(h)),pc=col(/^protein/i),cc=col(/^carbohydrates|^carbs/i),fc=col(/^fat( \(g\))?$/i),mc=col(/^(meal|group)$/i),src=k.some(h=>/^Energy \(kcal\)$/.test(h))?'Cronometer':'MyFitnessPal';
     const by={};rows.forEach(r=>{const d=anyDate(r[dc]);if(!d)return;const m=(mc&&r[mc])||'Day total';const key=d+'|'+m;by[key]=by[key]||{date:d,name:m,kcal:0,p:0,c:0,f:0};const e=by[key];e.kcal+=num(r[kc])||0;e.p+=pc?num(r[pc])||0:0;e.c+=cc?num(r[cc])||0:0;e.f+=fc?num(r[fc])||0:0});
     return{kind:'food',src,rows:Object.values(by).filter(e=>e.kcal>0).map(e=>({...e,kcal:Math.round(e.kcal),p:Math.round(e.p),c:Math.round(e.c),f:Math.round(e.f)}))};}
+  if(k.some(h=>/visceral|time of measurement|skeletal muscle/i.test(h))){
+    const col=re=>k.find(h=>re.test(h)),tc=col(/time|date/i),wc=col(/^weight/i),kgU=wc?/kg/i.test(wc):unit==='kg',mk=v=>{const n=num(v);return n===null?null:kgU?n:n/LB};
+    const by={};rows.forEach(r=>{const d=anyDate(r[tc]);if(!d)return;const w=mk(r[wc]);const s={};
+      const pct=(re,key)=>{const c=col(re);if(!c)return;const n=num(String(r[c]).replace('%',''));if(n===null)return;if(/%/.test(c)){if(w)s[key]=Math.round(n/100*w*100)/100}else s[key]=Math.round(mk(n)*100)/100};
+      pct(/fat-?\s?free/i,'ffmKg');pct(/body water/i,'waterKg');pct(/skeletal/i,'smmKg');pct(/^muscle/i,'muscleKg');pct(/^bone/i,'boneKg');pct(/^protein/i,'proteinKg');
+      const plain=(re,key)=>{const c=col(re);if(c&&num(String(r[c]).replace('%',''))!==null)s[key]=num(String(r[c]).replace('%',''))};
+      plain(/^bmi/i,'bmi');plain(/visceral/i,'visceral');plain(/^bmr/i,'bmr');plain(/subcutaneous/i,'subqPct');plain(/metabolic age/i,'metaAge');
+      const bfc=col(/^body fat/i),bf=bfc?num(String(r[bfc]).replace('%','')):null;
+      if(bf!==null&&w)s.fatKg=Math.round(bf/100*w*100)/100;
+      const t=+new Date(String(r[tc]).replace(/\./g,'/'))||0;if(!by[d]||t>=by[d].t)by[d]={date:d,t,weightKg:w,bodyFatPct:bf,scan:s}});
+    return{kind:'scans',rows:Object.values(by)};}
   if(k.includes('fat_percent')||k.includes('weight_lbs')&&!k.includes('exercise_title')||k.includes('weight_kg')&&!k.includes('exercise_title')){
     const out=rows.map(r=>({date:anyDate(r.date),weightKg:r.weight_lbs!==undefined?(num(r.weight_lbs)===null?null:num(r.weight_lbs)/LB):toKg(r.weight_kg),bodyFatPct:num(r.fat_percent)})).filter(x=>x.date&&(x.weightKg!==null||x.bodyFatPct!==null));
     return{kind:'measures',rows:out};}
@@ -434,6 +469,7 @@ function importCSV(text,unit){
 function merge(o,res){
   if(res.kind==='workouts'){const keys=new Set(res.rows.map(s=>s.date+'|'+s.name));o.activities=o.activities.filter(a=>!keys.has(a.date+'|'+a.name)).concat(res.rows);return res.rows.length+' sessions'}
   if(res.kind==='measures'){res.rows.forEach(m=>{let d=o.daily.find(x=>x.date===m.date);if(!d){d={date:m.date};o.daily.push(d)}if(m.weightKg!==null)d.weightKg=Math.round(m.weightKg*100)/100;if(m.bodyFatPct!==null)d.bodyFatPct=m.bodyFatPct});return res.rows.length+' weigh-ins'}
+  if(res.kind==='scans'){res.rows.forEach(m=>saveScanRow(o,m.date,m.weightKg,m.bodyFatPct,{...m.scan,src:'renpho'}));return res.rows.length+' Renpho scans'}
   if(res.kind==='food'){const days=new Set(res.rows.map(r=>r.date));o.food=o.food.filter(f=>!(f.src===res.src&&days.has(f.date))).concat(res.rows.map((r,i)=>({id:'i'+Date.now()+'-'+i,src:res.src,...r})));return res.rows.length+' meals from '+res.src}
   return'nothing';
 }
@@ -672,6 +708,129 @@ function bindWeigh(){
 }
 
 
+/* ---------- smart-scale scans (Renpho and similar) ---------- */
+/* key, label, kind (m = mass stored in kg, p = percent, n = plain number), better direction (1 up, -1 down, 0 neutral), shown on the card */
+const SF=[['weightKg','Weight','m',0,1],['bodyFatPct','Body fat %','p',-1,1],['fatKg','Body fat mass','m',-1,1],['smmKg','Skeletal muscle','m',1,1],['muscleKg','Muscle mass','m',1,1],['ffmKg','Fat-free mass','m',1,1],
+  ['visceral','Visceral fat','n',-1,1],['bmr','BMR (kcal)','n',1,1],['subqPct','Subcutaneous fat %','p',-1,0],['waterKg','Body water','m',0,0],['boneKg','Bone mass','m',0,0],['proteinKg','Protein mass','m',0,0],
+  ['metaAge','Metabolic age','n',-1,0],['bmi','BMI','n',-1,0],['score','Body score','n',1,0],['whr','Waist-to-hip ratio','n',-1,0]];
+const scans=()=>DATA.daily.filter(r=>r.scan&&typeof r.scan==='object').map(r=>({date:r.date,d:parseD(r.date),...r.scan,weightKg:num(r.weightKg),bodyFatPct:num(r.bodyFatPct)}));
+function saveScanRow(o,date,wKg,bf,s){
+  let r=o.daily.find(x=>x.date===date);if(!r){r={date};o.daily.push(r)}
+  if(num(wKg)!==null){r.weightKg=Math.round(wKg*100)/100;delete r.wSrc}if(num(bf)!==null)r.bodyFatPct=Math.round(bf*10)/10;
+  const c={};for(const k in s)if(s[k]!==null&&s[k]!==undefined&&s[k]!=='')c[k]=s[k];r.scan=c;
+}
+const sDisp=(f,v)=>v===null||v===undefined?null:f[2]==='m'?W(v):v;
+const sFmt=(f,v)=>{const x=sDisp(f,v);if(x===null)return'–';return f[0]==='bmr'||f[0]==='metaAge'||f[0]==='score'||f[0]==='visceral'?String(Math.round(x)):f[0]==='whr'?x.toFixed(2):x.toFixed(1)};
+const sUnit=f=>f[2]==='m'?' '+U():f[2]==='p'?'%':'';
+function buildScanForm(){
+  const u=U();if($('sFields').dataset.u===u)return;const keep=readScanForm(true);
+  $('sFields').innerHTML=`<label>Date<input type="date" id="sDate" value="${dkey(today)}" max="${dkey(today)}"></label>`+SF.map(f=>`<label>${esc(f[1])}${f[2]==='m'?' ('+u+')':''}<input type="number" step="any" inputmode="decimal" id="s_${f[0]}" data-k="${f[0]}"></label>`).join('');
+  $('sFields').dataset.u=u;if(keep)fillScanForm(keep.date,keep.vals);
+}
+function readScanForm(raw){if(!$('sDate'))return null;const vals={};SF.forEach(f=>{const v=num($('s_'+f[0]).value);if(v!==null)vals[f[0]]=raw?(f[2]==='m'?fromU(v):v):v});return{date:$('sDate').value,vals}}
+function fillScanForm(date,valsKg,mark){if(date)$('sDate').value=date;SF.forEach(f=>{const el=$('s_'+f[0]),v=valsKg[f[0]];el.classList.toggle('got',!!mark&&v!==undefined&&v!==null);if(v===undefined||v===null){if(mark)el.value='';return}const x=sDisp(f,v);el.value=f[0]==='whr'?x.toFixed(2):Math.round(x*10)/10})}
+function renderScans(){
+  buildScanForm();const L=scans(),u=U(),G=DATA.goal;
+  if(!L.length){$('scanNow').textContent='';$('scanBody').innerHTML='<div class="empty">No scans yet. Tap the button below and pick a screenshot of your Renpho report, or type the numbers in. Each scan adds fat mass and muscle to your trends, which is how you see a recomp working.</div>';return}
+  const last=L[L.length-1],prev=L.length>1?L[L.length-2]:null,first=L[0];
+  $('scanNow').textContent=fmtShort(last.d);
+  const wGood=G.type==='build'?1:G.type==='cut'||(G.highKg&&last.weightKg>G.highKg)?-1:0;
+  const tile=f=>{const v=last[f[0]];if(num(v)===null)return'';let d='';
+    if(prev&&num(prev[f[0]])!==null){const dv=sDisp(f,v)-sDisp(f,prev[f[0]]),dir=f[0]==='weightKg'?wGood:f[3],r=Math.abs(dv)<(f[0]==='whr'?.005:.05)?0:dv;
+      d=`<div class="d" style="color:var(${!dir||!r?'--mute':(r>0)===(dir>0)?'--teal':'--red'})">${r?sgn(f[0]==='whr'?+dv.toFixed(2):r1(dv)):'±0'}${sUnit(f)} since ${esc(fmtShort(prev.d))}</div>`}
+    return`<div class="tile"><h3>${esc(f[1])}</h3><div class="v">${sFmt(f,v)}<small style="font-size:13px;color:var(--mute)">${sUnit(f)}</small></div>${d}</div>`};
+  const shown=SF.filter(f=>f[4]).map(tile).join(''),more=SF.filter(f=>!f[4]).map(tile).join('');
+  let verdict='';
+  if(L.length>1&&num(first.fatKg)!==null&&num(last.fatKg)!==null){
+    const mk=num(first.smmKg)!==null&&num(last.smmKg)!==null?'smmKg':num(first.muscleKg)!==null&&num(last.muscleKg)!==null?'muscleKg':null;
+    const df=W(last.fatKg-first.fatKg),dm=mk?W(last[mk]-first[mk]):null,days=daysBetween(first.d,last.d);
+    const say=df<=-.5&&dm!==null&&dm>=.3?'Textbook recomp: less fat and more muscle. Keep doing exactly this.':df<=-.5&&dm!==null&&dm>-1?'Fat is coming off and muscle is holding. That is the goal while you are above your target weight.':df<=-.5?'Fat is coming off, but muscle dipped too. Hit your protein target and keep adding weight or reps on your lifts.':df>.5&&dm!==null&&dm>.5?'Gaining both. Fine if you are building, but for a recomp trim about 200 calories a day.':'Not much change yet. Give it 4 to 6 weeks of steady scans before judging.';
+    verdict=`<div class="verdict"><b>Since your first scan (${esc(fmtShort(first.d))}, ${days} days):</b> fat mass ${sgn(r1(df))} ${u}${dm!==null?`, ${mk==='smmKg'?'skeletal muscle':'muscle mass'} ${sgn(r1(dm))} ${u}`:''}. ${say}</div>`;
+  }
+  let lean='';const ffm=num(last.ffmKg)!==null?last.ffmKg:num(last.weightKg)!==null&&num(last.bodyFatPct)!==null?last.weightKg*(1-last.bodyFatPct/100):null;
+  if(ffm&&G.lowKg&&G.highKg){const mid=(G.lowKg+G.highKg)/2;if(mid>ffm){lean=`<p class="note">What your goal means: you carry about ${wfmt(ffm)} ${u} of lean mass. Keep all of it and reach ${wfmt(mid)} ${u}, and your body fat would be about ${Math.round((1-ffm/mid)*100)}%. Every pound of muscle you add on top lowers that further.</p>`}}
+  $('scanBody').innerHTML=`<div class="sub">Latest scan: ${esc(fmtLong(last.d))}${last.src==='garmin'?' (from Garmin Connect)':''} · ${L.length} scan${L.length>1?'s':''} saved</div>
+    <div class="sgrid">${shown}</div>${more?`<details><summary>More from this scan</summary><div class="sgrid">${more}</div></details>`:''}${verdict}
+    ${L.length>1?`<div class="fig" style="min-height:150px;margin-top:10px"><svg id="scanSvg"></svg></div><div class="legend" style="margin-top:6px"><span><i style="background:var(--gold)"></i>Body fat mass</span><span><i style="background:var(--teal)"></i>Skeletal muscle</span></div>`:''}
+    ${lean}
+    <ul class="wlist">${L.slice(-5).reverse().map(s=>`<li><span>${esc(fmtLong(s.d))}</span><span class="num" style="margin-left:auto">${num(s.weightKg)!==null?wfmt(s.weightKg,1)+' '+u:''}${num(s.bodyFatPct)!==null?' · '+esc(s.bodyFatPct)+'%':''}</span><button class="x" type="button" data-sedit="${esc(s.date)}">Edit</button><button class="x" type="button" data-sdel="${esc(s.date)}" aria-label="Delete scan on ${esc(s.date)}">Delete</button></li>`).join('')}</ul>`;
+  if(L.length>1){const fp=L.filter(s=>num(s.fatKg)!==null).map(s=>({d:s.d,v:W(s.fatKg)})),mp=L.filter(s=>num(s.smmKg)!==null).map(s=>({d:s.d,v:W(s.smmKg)}));
+    const from=addD(first.d,-3),to=new Date(Math.max(+today,+last.d)),[mn,mx]=range(fp.concat(mp).map(p=>p.v),.15,1);
+    mount($('scanSvg'),(s,Wd,H)=>timeChart(s,Wd,H,{lines:[{pts:fp,color:css('--gold'),w:2.5,allDots:true},{pts:mp,color:css('--teal'),w:2.5,allDots:true}],from,to,min:mn,max:mx,
+      fmt:dd=>{const a=valAt(fp,dd),b=valAt(mp,dd);return a||b?`${fmtShort(dd)} · fat <b>${a?a.v.toFixed(1):'–'}</b> · muscle <b>${b?b.v.toFixed(1):'–'} ${u}</b>`:''}}))}
+  document.querySelectorAll('[data-sdel]').forEach(b=>b.addEventListener('click',()=>{const r=DATA.daily.find(x=>x.date===b.dataset.sdel);if(!r)return;const old=r.scan;delete r.scan;save();render();
+    $('scanMsg').innerHTML='Scan deleted (the weigh-in stays). <button class="x" type="button" id="sUndo">Undo</button>';$('sUndo').addEventListener('click',()=>{const rr=DATA.daily.find(x=>x.date===b.dataset.sdel)||(DATA.daily.push({date:b.dataset.sdel}),DATA.daily[DATA.daily.length-1]);rr.scan=old;DATA=normalize(DATA);save();render();$('scanMsg').textContent='Restored.'})}));
+  document.querySelectorAll('[data-sedit]').forEach(b=>b.addEventListener('click',()=>{const s=L.find(x=>x.date===b.dataset.sedit);if(!s)return;fillScanForm(s.date,s,false);$('scanBox').open=true;$('sMsg').textContent='Change any number, then tap Save scan.';$('scanBox').scrollIntoView({behavior:'smooth',block:'start'})}));
+}
+function bindScans(){
+  $('scanForm').addEventListener('submit',e=>{e.preventDefault();const F=readScanForm(true);
+    if(!F.date){$('sMsg').textContent='Pick the date of the scan.';return}
+    const v=F.vals;if(Object.keys(v).length<2){$('sMsg').textContent='Enter at least weight and one more number.';return}
+    if(v.bodyFatPct===undefined&&v.fatKg!==undefined&&v.weightKg)v.bodyFatPct=Math.round(v.fatKg/v.weightKg*1000)/10;
+    if(v.fatKg===undefined&&v.bodyFatPct!==undefined&&v.weightKg)v.fatKg=Math.round(v.weightKg*v.bodyFatPct)/100;
+    if(v.ffmKg===undefined&&v.fatKg!==undefined&&v.weightKg)v.ffmKg=Math.round((v.weightKg-v.fatKg)*100)/100;
+    const s={...v,src:'manual'};delete s.weightKg;delete s.bodyFatPct;
+    saveScanRow(DATA,F.date,v.weightKg,v.bodyFatPct,s);DATA=normalize(DATA);const ok=save();render();
+    document.querySelectorAll('#sFields input.got').forEach(i=>i.classList.remove('got'));
+    $('sMsg').textContent=ok?'Saved the scan for '+fmtShort(parseD(F.date))+'.':'Saved for now, but this browser would not store it.';$('scanMsg').textContent='';
+    $('scanCard').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('sClear').addEventListener('click',()=>{fillScanForm(dkey(today),{},true);$('sMsg').textContent=''});
+  $('scanImg').addEventListener('change',()=>{const f=$('scanImg').files[0];$('scanImg').value='';if(f)readScanImage(f)});
+}
+/* reading a screenshot: Tesseract OCR runs in this browser; the picture is never uploaded */
+const OCR_JS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let ocrLib=null;
+function loadOCR(){return ocrLib||(ocrLib=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const s=document.createElement('script');s.src=window.OCR_URL||OCR_JS;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('no library'));s.onerror=()=>{ocrLib=null;rej(new Error('could not download the reader'))};document.head.appendChild(s)}))}
+function imgCanvas(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,3800/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('this picture type cannot be opened here; take a screenshot (PNG or JPG) instead'))};im.src=url})}
+let ocrBusy=false;
+async function readScanImage(file){
+  if(ocrBusy)return;ocrBusy=true;const say=t=>{$('scanMsg').textContent=t};
+  try{say('Opening the picture…');const c=await imgCanvas(file);
+    say('Downloading the text reader (first time only, about 5 MB)…');const T=await loadOCR();
+    const w=await T.createWorker('eng',1,{...(window.OCR_OPTS||{}),logger:m=>{if(m.status==='recognizing text')say('Reading the numbers… '+Math.round(m.progress*100)+'%')}});
+    const {data}=await w.recognize(c);await w.terminate();
+    const P=parseScanText(data.text);const n=Object.keys(P.vals).length;
+    if(n<3){say('Could not find scan numbers in that picture. Make sure it is the Renpho report or the Renpho results screen, or type the numbers in below.');$('scanBox').open=true;return}
+    fillScanForm(P.date||dkey(today),P.vals,true);$('scanBox').open=true;$('sMsg').textContent='';
+    say(`Found ${n} numbers${P.date?' from '+fmtLong(parseD(P.date)):''}. They are filled in below with a glowing border. Check them against your screenshot, fix anything that looks off, then tap Save scan.`);
+    setTimeout(()=>$('scanBox').scrollIntoView({behavior:'smooth',block:'start'}),50);
+  }catch(e){say('Could not read the picture: '+e.message+'. You can type the numbers in below instead.');$('scanBox').open=true}
+  finally{ocrBusy=false}
+}
+/* turns OCR text from a Renpho report or results screen into stored values (masses in kg) */
+function parseScanText(raw){
+  const t=String(raw).replace(/[|]/g,' ').replace(/[“”]/g,'"');
+  const first=(re,skip)=>{const g=new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g');let m;while((m=g.exec(t))){if(skip&&skip.test(t.slice(Math.max(0,m.index-12),m.index)))continue;return m}return null};
+  const kgU=/Measurement\s*\(\s*kg/i.test(t)||(!/\d\s*(lb|Ib|1b)s?\b|\(lb\)|\(Ib\)/i.test(t)&&/\d\s*kg\b/i.test(t));
+  const mass=v=>kgU?v:v/LB,out={},get=(re,skip)=>{const m=first(re,skip);return m?parseFloat(m[1]):null};
+  const put=(k,v,lo,hi)=>{if(v!==null&&isFinite(v)&&v>=lo&&v<=hi)out[k]=v};
+  const wt=get(/(?:^|\n)\s*Weight\s*(?:\([^)\n]{0,4}\))?\s*:?\s+(\d{2,3}\.\d)/i)??get(/\bWeight[^\n\d]{0,12}(\d{2,3}\.\d)\s*(?:lb|Ib|1b|kg)/i);
+  const wKg=wt!==null?mass(wt):null;put('weightKg',wKg,25,320);
+  const pctOrMass=(re,key,lo,hi,skip)=>{const m=first(re,skip);if(!m)return;const v=parseFloat(m[1]);if(/%/.test(m[0].slice(m[0].indexOf(m[1])+m[1].length))){if(out.weightKg)put(key,v/100*out.weightKg,lo,hi)}else put(key,mass(v),lo,hi)};
+  pctOrMass(/Body\s*Fat\s*Mass\s*(?:\([^)\n]{0,4}\))?\s*:?\s*(\d{1,3}\.\d)/i,'fatKg',2,200);
+  pctOrMass(/Bone\s*Mass\s*:?\s*(\d{1,2}\.\d)\s*%?/i,'boneKg',.5,15);
+  pctOrMass(/Protein(?:\s*Mass)?\s*:?\s*(\d{1,3}\.\d)\s*%?/i,'proteinKg',2,60);
+  pctOrMass(/Body\s*Water(?:\s*Mass)?\s*:?\s*(\d{1,3}\.\d)\s*%?/i,'waterKg',10,200);
+  pctOrMass(/Muscle\s*Mass\s*(?:\([^)\n]{0,4}\))?\s*:?\s*(\d{2,3}\.\d)\s*%?/i,'muscleKg',15,160,/skeletal\s*$/i);
+  pctOrMass(/Skeletal(?:\s*Muscle)?(?:\s*Mass)?\s*(?:\([^)\n]{0,4}\))?\s*:?\s*(\d{2,3}\.\d)\s*%?/i,'smmKg',10,120);
+  pctOrMass(/Fat[-\s]*Free\s*(?:Body\s*Weight|Mass)?\s*(?:\([^)\n]{0,4}\))?\s*:?\s*(\d{2,3}\.\d)/i,'ffmKg',20,250);
+  put('bodyFatPct',get(/Body\s*Fat\s*(?:Percentage|Rate|%)?\s*:?\s*(\d{1,2}\.\d)\s*%/i),3,70);
+  put('visceral',get(/Visceral\s*Fat\s*(?:Level|Index)?\s*:?\s*(\d{1,2}(?:\.\d)?)(?!\s*%)\b/i),1,60);
+  put('bmr',get(/BMR\s*(?:\([^)\n]{0,6}\))?\s*:?\s*(\d{3,4})/i),700,5000);
+  put('subqPct',get(/Subcutaneous\s*Fat\s*:?\s*(\d{1,2}\.\d)/i),2,70);
+  put('metaAge',get(/Metabolic\s*Age\s*:?\s*(\d{2})/i),12,99);
+  put('bmi',get(/BMI\s*(?:\(kg\/m.?\))?\s*:\s*(\d{2}\.\d)/i)??get(/BMI\s+(\d{2}\.\d)\b/i),12,70);
+  put('score',get(/(\d{2,3})\s*\/\s*100\s*Points/i),10,130);
+  put('whr',get(/(?:WHR|Waist[-\s]*to[-\s]*Hip)[^\n\d]{0,30}(\d\.\d{1,2})/i),.5,1.6);
+  if(out.bodyFatPct===undefined&&out.fatKg&&out.weightKg)out.bodyFatPct=Math.round(out.fatKg/out.weightKg*1000)/10;
+  if(out.fatKg===undefined&&out.bodyFatPct!==undefined&&out.weightKg)out.fatKg=out.weightKg*out.bodyFatPct/100;
+  if(out.bmi===undefined&&out.weightKg){const h=t.match(/Height\s*:?\s*(\d)\s*['"’`′]\s*(\d{1,2})/i);if(h){const m=((+h[1])*12+(+h[2]))*0.0254;if(m>1.2)out.bmi=Math.round(out.weightKg/m/m*10)/10}}
+  const dm=t.match(/(?:Test\s*Date|Date|Measured)\s*:?\s*([A-Za-z]{3}[a-z]*\.?\s+\d{1,2},?\s+\d{4}|\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}\/\d{1,2}\/\d{2,4})/i);
+  let date=dm?anyDate(dm[1]):null;if(date&&(date>dkey(today)||date<'2015-01-01'))date=null;
+  return{date,vals:out,kg:kgU};
+}
+
 /* ---------- food: targets, logging, saved meals ---------- */
 function targets(){
   const G=DATA.goal,C=comp(),w=C.W||(C.last?C.last.v:null),gr=goalRate(G,w),mid=(gr[1]+gr[2])/2;
@@ -788,6 +947,7 @@ function render(){
     mount($('wSvg'),(s,Wd,H)=>timeChart(s,Wd,H,{lines:[{pts:wp,color:css('--cold'),dots:true},{pts:wa,color:css('--teal'),w:2.5}],from:wFrom,to:today,min:mn,max:mx,
       fmt:dd=>{const a=wp.find(x=>+x.d===+dd),b=valAt(wa,dd);return b?`${fmtShort(dd)} · ${a?'weighed <b>'+a.v.toFixed(1)+'</b> · ':''}avg <b>${b.v.toFixed(1)} ${u}</b>`:''}}));
   }else $('wBody').innerHTML=`<div class="empty">${C.recent.length===1?'One weigh-in so far ('+esc(wfmt(C.last.v,1))+' '+u+' on '+esc(fmtShort(C.last.d))+'). The chart starts after your second.':'No weigh-ins in the last 90 days'+(C.last?'. Last one: '+esc(wfmt(C.last.v))+' '+u+' on '+esc(fmtLong(C.last.d))+'.':'.')}</div>`;
+  renderScans();
   /* readiness and recovery */
   const R=readiness(),rs=R.score>=70?['Ready to lift heavy','--teal']:R.score>=45?['Train, but hold back','--gold']:['Recovery day','--red'];
   $('ready').innerHTML=R.has?`<div class="hd"><h2>Today's readiness <span class="tag sampleTag" style="${D.garminSample?'':'display:none'}">Sample</span></h2><span class="num" style="color:var(${rs[1]})">${R.score}</span></div><div class="state" style="color:var(${rs[1]})">${rs[0]}</div>
@@ -851,7 +1011,9 @@ $('goalCancel').addEventListener('click',()=>dlg.close());
 form.units.addEventListener('change',()=>{document.querySelectorAll('.uLbl').forEach(t=>t.textContent=form.units.value)});
 form.addEventListener('submit',e=>{e.preventDefault();const k=v=>{v=num(v);return v===null?null:(form.units.value==='lb'?v/LB:v)};let lo=k(form.low.value),hi=k(form.high.value);if(lo===null)lo=hi;if(hi===null)hi=lo;if(lo!==null&&lo>hi)[lo,hi]=[hi,lo];DATA.goal={type:form.type.value,daysPerWeek:+form.daysPerWeek.value,lowKg:lo,highKg:hi,kcalT:num(form.kcalT.value),protT:num(form.protT.value)};DATA.units=form.units.value;$('fileUnit').value=DATA.units;save();dlg.close();render()});
 $('files').addEventListener('change',async()=>{const fs=[...$('files').files];if(!fs.length)return;$('impMsg').textContent='Importing…';
-  const got=[];for(const f of fs){try{const res=importCSV(await f.text(),$('fileUnit').value);got.push(esc(f.name)+': '+merge(DATA,res))}catch(err){got.push(f.name+': could not read ('+err.message+')')}}
+  const img=fs.find(f=>/^image\//.test(f.type)||/\.(png|jpe?g|heic|webp)$/i.test(f.name));
+  if(img){$('impMsg').textContent='That is a picture, so it goes to Smart-scale scans below.';$('files').value='';$('scanCard').scrollIntoView({behavior:'smooth',block:'start'});readScanImage(img);if(fs.length===1)return}
+  const got=[];for(const f of fs){if(f===img)continue;try{const res=importCSV(await f.text(),$('fileUnit').value);got.push(esc(f.name)+': '+merge(DATA,res))}catch(err){got.push(f.name+': could not read ('+err.message+')')}}
   DATA=normalize(DATA);const ok=save();SRC='saved';render();$('impMsg').textContent='Imported. '+got.join(' · ').replace(/&amp;/g,'&')+(ok?'':' (could not save in this browser; it will reset on reload)');$('files').value=''});
 const msg=t=>{$('msg').textContent=t};
 $('load').addEventListener('click',()=>{try{const o=JSON.parse($('json').value);if(!Array.isArray(o.daily)||!Array.isArray(o.activities))throw new Error('needs daily and activities lists');DATA=normalize(o);save();SRC='saved';render();msg('Loaded.')}catch(e){msg('Could not load: '+e.message)}});
@@ -863,7 +1025,7 @@ const themeMO=new MutationObserver(()=>render());themeMO.observe(document.docume
 const setSkin=k=>{k=k==='jade'?'jade':'gold';document.documentElement.dataset.skin=k;document.querySelectorAll('.skin button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)))};
 setSkin(store.get('bodylab.skin'));
 document.querySelectorAll('.skin button').forEach(b=>b.addEventListener('click',()=>{setSkin(b.dataset.skin);store.set('bodylab.skin',b.dataset.skin);render()}));
-loadData();$('fileUnit').value=U();render();
+bindScans();loadData();$('fileUnit').value=U();render();
 /* ---------- Garmin sync: data.enc published beside this page by the GitHub job ---------- */
 const GKEYS=['sleepScore','hrv','restingHr','bodyBattery','trainingReadiness','vo2max','kcalOut'];
 const b64u=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
@@ -871,10 +1033,11 @@ async function openBox(text,pass){const b=JSON.parse(text);const base=await cryp
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u(b.salt),iterations:b.iter||310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(b.iv)},key,b64u(b.ct))))}
 function applyGarmin(g){
-  DATA.daily.forEach(r=>{GKEYS.forEach(k=>delete r[k]);if(r.wSrc==='garmin'){delete r.weightKg;delete r.bodyFatPct;delete r.wSrc}});
+  DATA.daily.forEach(r=>{GKEYS.forEach(k=>delete r[k]);if(r.wSrc==='garmin'){delete r.weightKg;delete r.bodyFatPct;delete r.wSrc}if(r.scan&&r.scan.src==='garmin')delete r.scan});
   (g.daily||[]).forEach(x=>{if(!x||!x.date)return;let r=DATA.daily.find(y=>y.date===x.date);if(!r){r={date:x.date};DATA.daily.push(r)}
     GKEYS.forEach(k=>{if(num(x[k])!==null)r[k]=+x[k]});
-    if(num(x.weightKg)!==null&&num(r.weightKg)===null){r.weightKg=+x.weightKg;r.wSrc='garmin';if(num(x.bodyFatPct)!==null)r.bodyFatPct=+x.bodyFatPct}});
+    if(num(x.weightKg)!==null&&num(r.weightKg)===null){r.weightKg=+x.weightKg;r.wSrc='garmin';if(num(x.bodyFatPct)!==null)r.bodyFatPct=+x.bodyFatPct}
+    if(x.scan&&typeof x.scan==='object'&&!r.scan&&r.wSrc==='garmin'){r.scan={...x.scan,src:'garmin'};if(num(x.bodyFatPct)!==null&&num(x.weightKg)!==null)r.scan.fatKg=Math.round(x.weightKg*x.bodyFatPct)/100}});
   DATA.daily=DATA.daily.filter(r=>Object.keys(r).length>1);
   const sy=(g.activities||[]).filter(a=>a&&a.date),skey=new Set(sy.filter(a=>a.type==='strength').map(a=>a.date+'|'+String(a.name).toLowerCase()));
   DATA.activities=DATA.activities.filter(a=>!a.synced&&a.source!=='Garmin'&&!(a.type==='strength'&&skey.has(a.date+'|'+String(a.name).toLowerCase()))).concat(sy.map(a=>({...a,synced:true,source:a.source||'Garmin'})));
