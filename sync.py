@@ -132,6 +132,8 @@ def activities(g, start: str, end: str) -> list:
             item["distanceKm"] = round(a["distance"] / 1000, 2)
         if a.get("averageHR"):
             item["avgHr"] = round(a["averageHR"])
+        if a.get("calories"):
+            item["calories"] = round(a["calories"])  # Garmin's estimate for the whole activity, kcal
         out.append(item)
     return out
 
