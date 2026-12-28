@@ -31,9 +31,11 @@ jobs:
           LYFTA_API_KEY: ${{ secrets.LYFTA_API_KEY }}
         run: python sync.py
       - name: Save the encrypted files
+        if: always()   # also after a failed run, so the page can say what went wrong
         run: |
           git config user.name "body-lab-sync"
           git config user.email "body-lab-sync@users.noreply.github.com"
           git add data.enc tokens.enc
           git diff --cached --quiet || git commit -m "Sync $(date +%F\ %H:%M)"
+          git pull --rebase --autostash
           git push
