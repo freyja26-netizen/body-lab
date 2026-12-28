@@ -101,7 +101,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .day em{font-style:normal;font-size:12px;display:block}
 .up{color:var(--teal)}.warn{color:var(--gold)}
 .fuel{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.fuel .num{font-size:28px}
+.fuel .num{font-size:28px}.fuel .kv .num{font-size:17px;white-space:normal;text-align:right}
 .today{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:15px}
 .wide{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -131,6 +131,9 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
 .tile .big2{font-family:var(--hud);font-weight:600;font-size:34px;line-height:1}
 .tile .btn{margin-top:auto;align-self:flex-start;min-height:40px;padding:0 12px;font-size:14px}
 .tile ul{margin:2px 0 6px;padding-left:18px;font-size:14px}
+.act{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px 18px}.act h2{margin-bottom:4px}.act .fresh{grid-column:1/-1;font-size:13px;color:var(--mute)}.act .fresh.warn{color:var(--gold)}
+.alist{list-style:none;margin:0;padding:0;font-size:15px}.alist li{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:8px;align-items:center;min-height:44px;border-top:1px solid var(--line)}.alist li:first-child{border-top:0}.alist .st{font-size:13px;font-weight:600;color:var(--teal)}.alist .plan .st{color:var(--mute)}.alist .off span{opacity:.55}.act details,.act .msg{grid-column:1/-1}.act summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.act{grid-template-columns:minmax(0,1fr)}}
 .fplan{border:1px solid var(--edge);border-radius:4px;padding:12px 14px;margin:4px 0 16px;background:linear-gradient(180deg,var(--glow),transparent 60%)}
 .dchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.dchip{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:500 14px Barlow,sans-serif;cursor:pointer}
 .dchip.on{background:linear-gradient(90deg,var(--teal),var(--acc2));color:var(--onacc);border-color:transparent;font-weight:700}
@@ -143,6 +146,13 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
 .ing{list-style:none;margin:6px 0;padding:0;font-size:14px}.ing li{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding:3px 0}.ing li span:last-child{text-align:right;color:var(--ink);font-weight:500}
 .btn.sm{min-height:40px;padding:0 12px;font-size:14px}
 .prefs{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:14px}.prefs label{display:flex;gap:6px;align-items:center}.avoid{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;width:100%}
+.dlist{list-style:none;margin:0;padding:0}.dlist li{display:grid;grid-template-columns:40px 5.2em minmax(0,1fr) auto;gap:8px;align-items:start;border-top:1px solid var(--line);padding:8px 0}
+.dlist .tm{font-family:var(--hud);font-size:14px;color:var(--mute);padding-top:9px}.dlist .bd{padding-top:8px}.dlist .bd small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.dlist .x{margin-top:6px}
+.dchk{width:36px;height:36px;border-radius:50%;border:2px solid var(--edge);background:transparent;color:var(--onacc);font-weight:800;cursor:pointer}
+.dlist li.done .dchk{background:var(--teal);border-color:var(--teal)}.dlist li.done .bd{opacity:.55}.dlist li.done .bd b{text-decoration:line-through}
+.dlist li.now{background:var(--glow);border-left:2px solid var(--teal);padding-left:6px}.dlist li.now .tm{color:var(--teal)}
+.dset input[type=time],.remrow input{font:16px Barlow,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.remrow{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px;margin-top:6px}
 .foodg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .daynav{display:flex;align-items:center;gap:6px}
 .daynav button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 18px Barlow,sans-serif;cursor:pointer}
@@ -209,7 +219,7 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
 
   <section class="card" id="unlock" hidden style="margin-bottom:14px;border-color:var(--teal)">
     <div class="hd"><h2>Your Garmin data is locked</h2></div>
-    <p style="margin:0 0 8px">Type your sync passphrase once. It stays on this phone, and the data unlocks by itself after that.</p>
+    <p style="margin:0 0 8px">Type your sync passphrase once. This browser then keeps an unlock key, not the passphrase itself, so write the passphrase down somewhere safe.</p>
     <form class="row" id="unlockForm" style="margin:0">
       <input type="password" id="passIn" autocomplete="current-password" aria-label="Sync passphrase" placeholder="Sync passphrase" style="font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);flex:1;min-width:200px">
       <button class="btn pri" type="submit">Unlock</button>
@@ -217,12 +227,14 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
     </form>
   </section>
 
-  <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#food">Food</a><a href="#bodyCard">Muscles</a><a href="#plan">Plan</a><a href="#comp">Weight</a><a href="#import">Import &amp; setup</a></nav>
+  <nav class="nav" aria-label="Sections"><a href="#today">Today</a><a href="#myday">My day</a><a href="#food">Food</a><a href="#bodyCard">Muscles</a><a href="#plan">Plan</a><a href="#comp">Weight</a><a href="#import">Import &amp; setup</a></nav>
 
   <section class="card" id="today" style="margin-bottom:14px">
     <div class="hd"><h2 id="todayTitle">Today</h2></div>
     <div class="todayg" id="todayTiles"></div>
+    <div class="act" id="actSum"></div>
   </section>
+  <section class="card" id="myday" style="margin-bottom:14px"></section>
 
   <section class="card" id="food" style="margin-bottom:14px">
     <div class="hd" style="flex-wrap:wrap"><h2>Food</h2>
@@ -349,6 +361,14 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
     <p class="note">Sessions already here are replaced, not doubled. Imported files stay on this phone.</p>
   </section>
 
+  <section class="card" id="backup" style="margin-top:14px">
+    <div class="hd"><h2>Back up or restore</h2></div>
+    <p style="margin:0 0 8px">Food, saved meals, weigh-ins, scans, imported workouts, your goal and your schedule live only in this browser. Save a backup now and then, and before changing phones.</p>
+    <div class="row"><button class="btn pri" type="button" id="bkSave">Save a backup</button><label class="btn" style="position:relative;display:inline-flex;align-items:center;cursor:pointer"><input type="file" id="bkFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0">Restore from a backup</label><span class="msg" id="bkMsg" role="status"></span></div>
+    <div id="bkAsk"></div>
+    <p class="note">The file is not locked, so anyone who has it can read it. It never includes your passphrase, your Garmin sign-in or your synced Garmin data.</p>
+  </section>
+
   <section id="connect" class="hook">
     <div class="card">
       <h3>What your Epix Pro adds</h3>
@@ -363,7 +383,7 @@ dialog input,dialog select{font:16px Barlow,sans-serif;min-height:44px;padding:0
       <h3>How the sync works</h3>
       <ol>
         <li>Every hour a free GitHub job signs in to Garmin with a saved token (never your password) and pulls sleep, HRV, resting HR, body battery, readiness, VO2max, weigh-ins and walks or runs.</li>
-        <li>It locks the result with your passphrase and publishes it next to this page. Without the passphrase the file is unreadable.</li>
+        <li>It locks the result with your passphrase and publishes it next to this page. The file is public but unreadable without the passphrase. Older locked copies also stay in the repository's history, so a strong passphrase matters.</li>
         <li>This page unlocks it on your phone and merges it with your lifting log and goal.</li>
       </ol>
       <p class="note" id="syncState">Not connected yet: open this page from your GitHub Pages link to see your Garmin data.</p>
@@ -413,7 +433,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parseD=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
-const today=new Date();today.setHours(0,0,0,0);
+let today=new Date();today.setHours(0,0,0,0);
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const daysBetween=(a,b)=>Math.round((b-a)/864e5);
 const fmtShort=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short'});
@@ -427,6 +447,9 @@ const probe=document.createElement('i');probe.style.display='none';document.body
 const css=v=>{probe.style.color='var('+v+')';return getComputedStyle(probe).color};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let DATA,SRC='seed';
+const GKEYS=['sleepScore','hrv','restingHr','bodyBattery','trainingReadiness','vo2max','kcalOut','steps','liftKcal','liftMin'];  /* fields that belong to the sync */
+let GSTAT=null,lastPull=0;
+const hm=s=>new Date(s).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const U=()=>DATA.units==='kg'?'kg':'lb';
 const W=kg=>U()==='lb'?kg*LB:kg;          /* stored kg to display unit */
 const fromU=v=>U()==='lb'?v/LB:v;
@@ -490,23 +513,25 @@ function merge(o,res){
 /* ---------- exercise to muscle rules: first match wins; primary 1 set, helpers ½ ---------- */
 const MUSCLES={chest:'Chest',back:'Back',shoulders:'Shoulders',biceps:'Biceps',triceps:'Triceps',core:'Core',quads:'Quads',hamstrings:'Hamstrings',glutes:'Glutes',calves:'Calves'};
 const RULES=[
- [/leg curl|hamstring curl|nordic/,{hamstrings:1}],
+ [/leg curl|hamstring curl|nordic|glute.?ham/,{hamstrings:1}],
+ [/glute|hip thrust|donkey kick|pull.?through|abduct/,{glutes:1,hamstrings:.5}],
  [/curl/,{biceps:1}],
- [/tricep|pushdown|push down|skull|kickback|\bdip/,{triceps:1}],
- [/rear delt|face pull|reverse fly/,{shoulders:1,back:.5}],
+ [/tricep|pushdown|push down|skull|kickback|\bdip|overhead.*extension/,{triceps:1}],
+ [/rear delt|face pull|reverse.*(fly|pec|deck)/,{shoulders:1,back:.5}],
  [/calf/,{calves:1}],
- [/leg raise|knee raise|crunch|plank|sit.?up|ab wheel|rollout|pallof|wood ?chop|\babs?\b/,{core:1}],
+ [/leg raise|knee raise|crunch|plank|sit.?up|ab wheel|rollout|pallof|wood ?chop|russian twist|dead ?bug|\babs?\b/,{core:1}],
  [/lateral raise|side raise|front raise|upright row/,{shoulders:1}],
  [/pulldown|pull down|pull.?up|chin.?up|pullover/,{back:1,biceps:.5}],
- [/row|shrug/,{back:1,biceps:.5}],
+ [/\brow(s|ing)?\b|shrug/,{back:1,biceps:.5}],
  [/romanian|\brdl\b|stiff.?leg|good morning/,{hamstrings:1,glutes:.5}],
  [/deadlift/,{hamstrings:.5,glutes:.5,back:.5}],
- [/hip thrust|glute bridge|kickback|abduct/,{glutes:1,hamstrings:.5}],
+ [/back extension|hyperextension/,{glutes:.5,hamstrings:.5,back:.5}],
+ [/thruster/,{quads:1,shoulders:.5,glutes:.5}],
  [/leg press|squat|lunge|step.?up|hack/,{quads:1,glutes:.5}],
  [/leg extension/,{quads:1}],
  [/fly|pec deck|crossover/,{chest:1}],
- [/shoulder press|overhead press|military|arnold|push press/,{shoulders:1,triceps:.5}],
- [/bench press|chest press|push.?up|floor press/,{chest:1,triceps:.5,shoulders:.5}]];
+ [/shoulder press|overhead press|military|arnold|push press|landmine press|(seated|standing) (dumbbell|barbell|db) press/,{shoulders:1,triceps:.5}],
+ [/bench press|chest press|push.?up|floor press|(incline|decline|flat|dumbbell|barbell|db)\b.*press/,{chest:1,triceps:.5,shoulders:.5}]];
 const mapCache={};
 function exMap(name){const n=String(name||'').toLowerCase();if(n in mapCache)return mapCache[n];for(const[re,m]of RULES)if(re.test(n))return mapCache[n]=m;return mapCache[n]=null}
 const primary=n=>{const m=exMap(n);return m?Object.keys(m).find(k=>m[k]===1):null};
@@ -520,8 +545,9 @@ function garminSample(){
   const out=[];for(let i=89;i>=0;i--){const d=addD(today,-i),g=(90-i)/90;
     let sleep=Math.round(clamp(74+8*Math.sin(i/5)+rnd()*14-7,38,96)),hrv=Math.round(52+5*Math.sin(i/9)+rnd()*10-5+g*3),rhr=Math.round(60+rnd()*3-g*2);
     if(i===0){sleep=66;hrv=49;rhr=61}
+    const steps=Math.round(i===0?5240:7600+2400*Math.sin(i*1.3)+900*Math.sin(i/3));
     const bb=Math.round(clamp(sleep*.85+rnd()*16-6,10,100));
-    out.push({date:dkey(d),sleepScore:sleep,hrv,restingHr:rhr,bodyBattery:bb,vo2max:Math.round((41+g*1.2+(rnd()-.5)*.3)*10)/10,trainingReadiness:Math.round(clamp(sleep*.6+bb*.4+rnd()*10-5,5,100))})}
+    out.push({date:dkey(d),steps,sleepScore:sleep,hrv,restingHr:rhr,bodyBattery:bb,vo2max:Math.round((41+g*1.2+(rnd()-.5)*.3)*10)/10,trainingReadiness:Math.round(clamp(sleep*.6+bb*.4+rnd()*10-5,5,100))})}
   return out;
 }
 function seed(){
@@ -532,7 +558,7 @@ function seed(){
 }
 function normalize(o){
   o.units=o.units==='kg'?'kg':'lb';o.goal={type:'recomp',lowKg:null,highKg:null,daysPerWeek:5,...(o.goal||{})};if(o.goal.targetKg&&!o.goal.lowKg){o.goal.lowKg=o.goal.highKg=o.goal.targetKg}
-  o.food=Array.isArray(o.food)?o.food:[];o.dayType=o.dayType&&typeof o.dayType==='object'?o.dayType:{};o.prefs={meals:4,time:'pm',avoid:[],...(o.prefs||{})};if(!Array.isArray(o.prefs.avoid))o.prefs.avoid=[];o.swaps=o.swaps&&typeof o.swaps==='object'?o.swaps:{};{const cut=dkey(addD(today,-14));for(const k in o.swaps)if(k<cut)delete o.swaps[k];for(const k in o.dayType)if(k<dkey(addD(today,-60)))delete o.dayType[k]}o.meals=Array.isArray(o.meals)?o.meals:[];
+  o.food=Array.isArray(o.food)?o.food:[];o.dayType=o.dayType&&typeof o.dayType==='object'?o.dayType:{};o.prefs={meals:4,time:'pm',avoid:[],...(o.prefs||{})};if(!Array.isArray(o.prefs.avoid))o.prefs.avoid=[];o.swaps=o.swaps&&typeof o.swaps==='object'?o.swaps:{};o.day={wake:'06:30',gym:'10:30',sleepH:8,gymDays:[1,2,3,4,5],carDays:[6],items:[],focus:'',...(o.day||{})};o.dayDone=o.dayDone&&typeof o.dayDone==='object'?o.dayDone:{};for(const k in o.dayDone)if(k<dkey(addD(today,-60)))delete o.dayDone[k];{const cut=dkey(addD(today,-14));for(const k in o.swaps)if(k<cut)delete o.swaps[k];for(const k in o.dayType)if(k<dkey(addD(today,-60)))delete o.dayType[k]}o.meals=Array.isArray(o.meals)?o.meals:[];o.ignore=o.ignore&&typeof o.ignore==='object'?o.ignore:{};
   o.daily=(o.daily||[]).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?-1:1);
   o.activities=(o.activities||[]).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   return o;
@@ -792,8 +818,9 @@ function bindScans(){
 }
 /* reading a screenshot: Tesseract OCR runs in this browser; the picture is never uploaded */
 const OCR_JS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const OCR_SRI='sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';  /* the browser refuses the file if it was altered */
 let ocrLib=null;
-function loadOCR(){return ocrLib||(ocrLib=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const s=document.createElement('script');s.src=window.OCR_URL||OCR_JS;s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('no library'));s.onerror=()=>{ocrLib=null;rej(new Error('could not download the reader'))};document.head.appendChild(s)}))}
+function loadOCR(){return ocrLib||(ocrLib=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const s=document.createElement('script');s.src=window.OCR_URL||OCR_JS;if(!window.OCR_URL){s.integrity=OCR_SRI;s.crossOrigin='anonymous'}s.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('no library'));s.onerror=()=>{ocrLib=null;rej(new Error('could not download the reader'))};document.head.appendChild(s)}))}
 function imgCanvas(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,3800/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c)};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('this picture type cannot be opened here; take a screenshot (PNG or JPG) instead'))};im.src=url})}
 let ocrBusy=false;
@@ -844,6 +871,78 @@ function parseScanText(raw){
   return{date,vals:out,kg:kgU};
 }
 
+/* ---------- My Day: a time-blocked daily structure ---------- */
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CHORE=['Reset the house and prep meals for the week','Kitchen: counters, fridge clean-out, dishes','Bathroom','Floors: vacuum and mop','Laundry and bedding','Yard and dog area','Quick tidy, 15 minutes'];
+const tmin=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return(h||0)*60+(m||0)};
+const tfmt=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return(h%12||12)+':'+pad(mm)+(h<12?' AM':' PM')};
+function dayCfg(){return DATA.day}
+function isGymDay(d){return DATA.day.gymDays.includes(d.getDay())}
+function buildDay(dk){
+  const C=DATA.day,d=parseD(dk),W=tmin(C.wake),G=tmin(C.gym),bed=W-C.sleepH*60+1440,gym=isGymDay(d),R=readiness(),low=R.has&&R.score<45&&dk===dkey(today);
+  const NW=typeof nextWorkout==='function'?nextWorkout():null,DP=dayPlan(dk),meal=k=>{const s=DP.slots.find(x=>x.k===k);return s?s.done?'✓ '+s.done.map(f=>f.name).join(', '):s.m?s.m.n+' · '+s.kcal+' kcal, '+s.p+' g protein':'':''};
+  const has=k=>DP.plan.some(p=>p[0]===k),B=[];
+  const add=(id,t,title,detail,link)=>B.push({id,t,title,detail,link});
+  add('wake',W,'Wake up','Big glass of water, 5 minutes of daylight, make the bed. Same time every day, weekends too.');
+  add('weigh',W+10,d.getDay()===0?'Weigh in and Renpho scan':'Weigh in','After the bathroom, before food or water.'+(d.getDay()===0?' Sunday is scan day: screenshot the report and read it into Smart-scale scans.':''),'#comp');
+  add('dogs1',W+20,'Dogs: morning walk','25 to 30 minutes. Easy pace counts as movement for the day.');
+  if(has('b'))add('meal-b',W+60,'Breakfast',meal('b'),'#food');
+  add('prep',W+90,C.focus||'Study block','45 minutes, one task, phone out of reach.');
+  if(gym){
+    if(has('pre'))add('meal-pre',G-75,'Pre-workout',meal('pre'),'#food');
+    add('gym',G,low?'Gym, lighter day':'Gym: '+(NW?NW.next.name:'lift'),low?'Your readiness is low today. Do the session at about 80% (drop a set per exercise), or swap it for a 40-minute walk plus mobility.':'About 75 minutes. Warm up 10 minutes first. The Plan card has your exact weights and reps.','#plan');
+    if(has('post'))add('meal-post',G+100,has('l')?'Post-workout meal':'Post-workout lunch',meal('post'),'#food');
+  }else add('gym',G,'Active recovery','30 to 45 minutes: brisk walk, bike, or swim, then 10 minutes of mobility. No lifting today.');
+  const lunchT=Math.max(12*60+30,gym&&has('post')?G+100+150:0);if(has('l'))add('meal-l',lunchT,'Lunch',meal('l'),'#food');
+  const choreT=Math.max(14*60,has('l')?lunchT+40:0,gym?G+130:0);
+  add('chore',choreT,'Cleaning: '+CHORE[d.getDay()],'30 minutes. Set a timer and stop when it goes off.');
+  if(C.carDays.includes(d.getDay()))add('car',Math.max(15*60,choreT+40),'Work on the car','Up to 2 hours. Lift with your legs and take a break every 30 minutes.');
+  if(has('s'))add('meal-s',15.5*60+(C.carDays.includes(d.getDay())?120:0),'Snack',meal('s'),'#food');
+  add('dogs2',17*60,'Dogs: evening walk or play','20 to 30 minutes.');
+  if(has('d'))add('meal-d',18.5*60,'Dinner',meal('d'),'#food');
+  if(has('s2'))add('meal-s2',20.5*60,'Evening snack',meal('s2'),'#food');
+  add('mobility',19.5*60,'Mobility','15 minutes: your own stretches and mobility exercises.');
+  add('plan',20*60,'Plan tomorrow','10 minutes: check tomorrow\'s food, pack the gym bag, lay out clothes.');
+  C.items.forEach((it,i)=>{if(it.text)add('rem'+i,tmin(it.time),it.text,'Your reminder.')});
+  add('wind',bed-60,'Wind down','Screens off or dimmed, lights low. Room cool and dark.');
+  add('bed',bed,'Lights out',C.sleepH+' hours before your '+tfmt(W)+' alarm.');
+  B.forEach(b=>{if(b.t<W)b.t+=1440});B.sort((a,b)=>a.t-b.t);return{B,gym,low};
+}
+function renderDay(){
+  const el=$('myday');if(!el)return;const dk=dkey(today),{B,gym,low}=buildDay(dk),done=new Set(DATA.dayDone[dk]||[]),n=B.filter(b=>done.has(b.id)).length;
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes()+(now.getHours()*60+now.getMinutes()<tmin(DATA.day.wake)-120?1440:0),nextI=B.findIndex(b=>!done.has(b.id)&&b.t+30>=nm);
+  let streak=0;for(let i=1;i<45;i++){const k=dkey(addD(today,-i)),dd=DATA.dayDone[k];if(dd&&dd.length>=Math.ceil(buildDay(k).B.length*.7))streak++;else break}
+  const C=DATA.day;
+  el.innerHTML=`<div class="hd" style="flex-wrap:wrap"><h2>My day · ${gym?'gym day':'recovery day'}</h2><span class="num">${n}/${B.length}</span></div>
+    <div class="meter" style="margin:2px 0 8px"><i style="width:${B.length?n/B.length*100:0}%;background:var(--teal)"></i></div>
+    <p class="sub" style="margin:0 0 8px">${streak?`<b>${streak}-day streak</b> of hitting most of your plan. `:''}${low?'Low readiness today: the gym block is lighter. ':''}Tap a block when it's done.</p>
+    <ol class="dlist">${B.map((b,i)=>`<li class="${done.has(b.id)?'done':''}${i===nextI?' now':''}"><button type="button" class="dchk" data-db="${b.id}" aria-pressed="${done.has(b.id)}" aria-label="Mark ${esc(b.title)} done">${done.has(b.id)?'✓':''}</button>
+      <span class="tm">${tfmt(b.t)}</span><span class="bd"><b>${esc(b.title)}</b>${b.detail?`<small>${esc(b.detail)}</small>`:''}</span>${b.link?`<a class="x" href="${b.link}">Open</a>`:''}</li>`).join('')}</ol>
+    <details class="whyd"><summary>Change my schedule</summary><div class="prefs dset">
+      <label>Wake up<input type="time" id="dWake" value="${esc(C.wake)}"></label>
+      <label>Gym at<input type="time" id="dGym" value="${esc(C.gym)}"></label>
+      <label>Sleep<select class="s" id="dSleep">${[7,7.5,8,8.5,9].map(h=>`<option value="${h}"${C.sleepH===h?' selected':''}>${h} hours</option>`).join('')}</select></label>
+      <div class="avoid"><span class="sub">Gym days</span>${WD.map((w,i)=>`<label class="chk"><input type="checkbox" data-gd="${i}"${C.gymDays.includes(i)?' checked':''}> ${w}</label>`).join('')}</div>
+      <div class="avoid"><span class="sub">Car days</span>${WD.map((w,i)=>`<label class="chk"><input type="checkbox" data-cd="${i}"${C.carDays.includes(i)?' checked':''}> ${w}</label>`).join('')}</div>
+      <label>Name of my study block<input type="text" id="dFocus" maxlength="40" value="${esc(C.focus||'')}" placeholder="Study block" style="font:16px Barlow,sans-serif;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)"></label>
+      <div style="width:100%"><span class="sub">My own reminders (time and what), for example vitamins or appointments</span>
+        ${[0,1,2,3].map(i=>{const it=C.items[i]||{};return`<div class="remrow"><input type="time" data-rt="${i}" value="${esc(it.time||'')}" aria-label="Reminder ${i+1} time"><input type="text" data-rx="${i}" value="${esc(it.text||'')}" placeholder="Reminder ${i+1}" aria-label="Reminder ${i+1}"></div>`}).join('')}</div>
+      <button class="btn pri" type="button" id="dSave">Save schedule</button><span class="msg" id="dMsg" role="status"></span></div></details>`;
+  el.querySelectorAll('[data-db]').forEach(b=>b.addEventListener('click',()=>{const L=new Set(DATA.dayDone[dk]||[]),id=b.dataset.db;L.has(id)?L.delete(id):L.add(id);DATA.dayDone[dk]=[...L];save();renderDay()}));
+  $('dSave').addEventListener('click',()=>{const C=DATA.day;C.wake=$('dWake').value||C.wake;C.gym=$('dGym').value||C.gym;C.sleepH=+$('dSleep').value;C.focus=$('dFocus').value.trim().slice(0,40);
+    C.gymDays=[...el.querySelectorAll('[data-gd]')].filter(c=>c.checked).map(c=>+c.dataset.gd);C.carDays=[...el.querySelectorAll('[data-cd]')].filter(c=>c.checked).map(c=>+c.dataset.cd);
+    C.items=[0,1,2,3].map(i=>({time:el.querySelector(`[data-rt="${i}"]`).value,text:el.querySelector(`[data-rx="${i}"]`).value.trim().slice(0,80)})).filter(x=>x.text&&x.time);
+    DATA.goal.daysPerWeek=C.gymDays.length||DATA.goal.daysPerWeek;save();render();$('dMsg').textContent='Saved.'});
+}
+/* meals sent over from Fridge Chef arrive as #add=<base64 JSON> */
+function takeHashMeals(){
+  const m=location.hash.match(/^#add=([A-Za-z0-9_\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+  let list;try{const b=m[1].replace(/-/g,'+').replace(/_/g,'/');list=JSON.parse(decodeURIComponent(escape(atob(b))))}catch(e){return}
+  if(!Array.isArray(list))list=[list];list=list.filter(x=>x&&x.name&&num(x.kcal)!==null).slice(0,6).map(x=>({name:String(x.name).slice(0,60),kcal:Math.round(+x.kcal),p:Math.round(+x.p||0),c:num(x.c)!==null?Math.round(+x.c):undefined,f:num(x.f)!==null?Math.round(+x.f):undefined}));
+  if(!list.length)return;let added=0;list.forEach(x=>{if(!DATA.meals.some(y=>y.name.toLowerCase()===x.name.toLowerCase())){DATA.meals.push(x);added++}});save();render();
+  $('qaMsg').textContent=`From Fridge Chef: ${list.map(x=>x.name).join(', ')} ${added?'saved to Your meals. Tap one when you eat it.':'were already in Your meals.'}`;setTimeout(()=>$('food').scrollIntoView({behavior:'smooth'}),300);
+}
+
 /* ---------- food: targets, logging, saved meals ---------- */
 /* ---------- activity-aware daily targets ---------- */
 /* Each day's calories = your baseline (no exercise) + that day's exercise + goal pace + adjustments from your weigh-ins and scans.
@@ -851,22 +950,40 @@ function parseScanText(raw){
 const DAYT={rest:'Rest day',lift:'Lifting',cardio:'Cardio',liftc:'Lift + cardio'};
 const restKcalH=kg=>kg*1.0;                                   /* resting burn per hour, about 1 kcal per kg */
 function exKcal(a,kg){
+  if(a.net!==undefined)return a.net;
   const min=num(a.durationMin)||(a.type==='strength'?Math.max(30,(a.sets||[]).length*2.5):30);
   if(num(a.calories)!==null&&a.calories>0)return Math.max(0,a.calories-restKcalH(kg)*min/60);
   const met=a.type==='strength'?3.5:a.type==='run'?9:a.type==='ride'?7:a.type==='walk'?3.5:6;
   return Math.max(0,(met-1)*kg*min/60);
 }
 const actsOn=dk=>DATA.activities.filter(a=>a.date===dk);
-function typical(kind,kg){const L=DATA.activities.filter(a=>kind==='lift'?a.type==='strength':a.type!=='strength').slice(0,8).map(a=>exKcal(a,kg));return L.length?L.reduce((x,y)=>x+y,0)/L.length:kind==='lift'?260:250}
+const actKey=a=>String(a.id||[a.date,a.type,a.name,a.durationMin||''].join('|'));
+const isLift=a=>a.type==='strength';
+/* One list per day with nothing counted twice:
+   - a workout typed in by hand steps aside once the same one arrives from the sync
+   - a lift logged in Lyfta/Hevy AND recorded on the watch is one workout; the watch's calories win over our estimate
+   - anything marked "Don't count" stays visible but is left out of every calorie sum */
+function dayActs(dk){
+  const all=actsOn(dk),syn=all.filter(a=>a.source!=='Manual');
+  let A=all.filter(a=>a.source!=='Manual'||!syn.some(b=>isLift(a)?isLift(b):b.type===a.type&&Math.abs((+b.durationMin||0)-(+a.durationMin||0))<=.3*(+a.durationMin||0))).map(a=>({...a,key:actKey(a),off:!!DATA.ignore[actKey(a)]}));
+  const r=DATA.daily.find(x=>x.date===dk),lk=r?num(r.liftKcal):null;
+  if(lk){
+    if(!A.some(isLift)){const k='watchlift-'+dk;A.push({date:dk,type:'strength',name:'Strength session',durationMin:num(r.liftMin),calories:lk,source:'Garmin',key:k,off:!!DATA.ignore[k]})}
+    else{let first=true;A=A.map(a=>{if(!isLift(a)||a.off||a.source==='Manual')return a;if(first){first=false;return{...a,durationMin:num(r.liftMin)||a.durationMin,calories:lk}}return{...a,net:0}})}
+  }
+  return A;
+}
+const EX_CAP=1000;                                            /* most kcal one day's exercise can add, so a single unusual day can't swing the plan */
+function typical(kind,kg){const L=DATA.activities.filter(a=>!DATA.ignore[actKey(a)]&&(kind==='lift'?a.type==='strength':a.type!=='strength')).slice(0,8).map(a=>exKcal(a,kg));return L.length?L.reduce((x,y)=>x+y,0)/L.length:kind==='lift'?260:250}
 function dayType(dk){
-  const A=actsOn(dk),hasL=A.some(a=>a.type==='strength'),hasC=A.some(a=>a.type!=='strength'&&exKcal(a,90)>=80);
+  const A=dayActs(dk).filter(a=>!a.off),hasL=A.some(a=>a.type==='strength'),hasC=A.some(a=>a.type!=='strength'&&exKcal(a,90)>=80);
   const set=DATA.dayType[dk];let t=set||null,guess=false;
-  if(!t){const wk=actsOn(dkey(addD(parseD(dk),-7)));t=wk.some(a=>a.type==='strength')?'lift':'rest';guess=dk>=dkey(today)}
+  if(!t){const wk=actsOn(dkey(addD(parseD(dk),-7)));t=DATA.day&&DATA.day.gymDays.length?(DATA.day.gymDays.includes(parseD(dk).getDay())?'lift':'rest'):wk.some(a=>a.type==='strength')?'lift':'rest';guess=dk>=dkey(today)}
   const wantL=t==='lift'||t==='liftc'||hasL,wantC=t==='cardio'||t==='liftc'||hasC;
   return{t:wantL&&wantC?'liftc':wantL?'lift':wantC?'cardio':'rest',set:!!set,guess:guess&&!hasL&&!hasC,hasL,hasC};
 }
 function dayExercise(dk,kg){
-  const D=dayType(dk),A=actsOn(dk),parts=A.map(a=>({name:(a.name||a.type)+(a.durationMin?' · '+Math.round(a.durationMin)+' min':''),kcal:exKcal(a,kg),done:true}));
+  const D=dayType(dk),A=dayActs(dk).filter(a=>!a.off),parts=A.map(a=>({name:(a.name||a.type)+(a.durationMin?' · '+Math.round(a.durationMin)+' min':''),kcal:exKcal(a,kg),done:true}));
   if((D.t==='lift'||D.t==='liftc')&&!D.hasL&&dk>=dkey(today))parts.push({name:'Planned lift (your usual session)',kcal:typical('lift',kg),done:false});
   if((D.t==='cardio'||D.t==='liftc')&&!D.hasC&&dk>=dkey(today))parts.push({name:'Planned cardio (your usual session)',kcal:typical('cardio',kg),done:false});
   return{D,parts,kcal:parts.reduce((x,p)=>x+p.kcal,0)};
@@ -883,8 +1000,10 @@ function targetBase(){
   const from=addD(today,-21),days={};DATA.food.forEach(f=>{const d=parseD(f.date);if(d>=from&&d<today)days[f.date]=(days[f.date]||0)+(+f.kcal||0)});
   const logged=Object.values(days).filter(v=>v>=800);
   if(logged.length>=10&&C.rate!==null){base=logged.reduce((a,b)=>a+b,0)/logged.length-C.rate*7700/7-ex14;method=1;src='what you ate over '+logged.length+' logged days against your weight trend'}
-  if(base===null){const ko=DATA.daily.filter(x=>num(x.kcalOut)!==null&&daysBetween(parseD(x.date),today)>0&&daysBetween(parseD(x.date),today)<=14).map(x=>+x.kcalOut);
-    if(ko.length>=5){base=ko.reduce((a,b)=>a+b,0)/ko.length-ex14;method=2;src='what your Garmin says you burn on a normal day (14-day average, exercise taken out)'}}
+  if(base===null){/* Garmin's daily total already contains that day's workouts, so they are taken out day by day before today's are added back */
+    let ko=DATA.daily.filter(x=>num(x.kcalOut)!==null&&daysBetween(parseD(x.date),today)>0&&daysBetween(parseD(x.date),today)<=14&&!dayActs(x.date).some(a=>a.off))
+      .map(x=>+x.kcalOut-(w?dayExercise(x.date,w).parts.filter(p=>p.done).reduce((s,p)=>s+p.kcal,0):0)).sort((a,b)=>a-b);
+    if(ko.length>=5){if(ko.length>=7)ko=ko.slice(1,-1);base=ko.reduce((a,b)=>a+b,0)/ko.length;method=2;src='what your Garmin says you burn in a day, with each day\'s workouts taken out (last 14 days, leaving out the highest and lowest)'}}
   if(base===null&&bmr){base=bmr*1.35;method=3;src='your BMR ('+(bmrSrc==='your Renpho scan'?bmr+' kcal, from your Renpho scan':'estimated from '+bmrSrc)+') × 1.35 for everyday movement'}
   if(base!==null)base=clamp(base,1200,5000);
   /* weight-trend check: only when the baseline is an estimate (methods 2 and 3) */
@@ -902,6 +1021,7 @@ function targetBase(){
 function targets(dk=dkey(today)){
   const B=targetBase(),G=B.G,w=B.w;
   const E=w?dayExercise(dk,w):{D:dayType(dk),parts:[],kcal:0};
+  if(E.kcal>EX_CAP){E.capped=Math.round(E.kcal);E.kcal=EX_CAP}
   let kcal=B.base!==null?B.base+E.kcal+B.pace+B.corr+B.guard:null;
   if(G.kcalT)kcal=G.kcalT+(E.kcal-B.ex14);
   if(kcal!==null)kcal=Math.round(Math.max(kcal,(B.bmr||1500)*1.1)/50)*50;
@@ -960,6 +1080,8 @@ const MEALS=[
   {n:'Recovery shake',s:'p',P:'whey',C:'banana',fx:{milk:250,oats:30},how:'Blend protein, milk, banana and oats. Drink within an hour after lifting.'},
   {n:'Plant protein smoothie',s:'p',P:'pea',C:'banana',fx:{almondmilk:300,berries:100,oats:30},how:'Blend everything with ice.'}];
 const SLOTS={b:['Breakfast',8],l:['Lunch',12.5],s:['Snack',15.5],pre:['Pre-workout',16.5],post:['Post-workout',18.5],d:['Dinner',19.5],s2:['Evening snack',21]};
+function trainTime(){if(!DATA.day||!DATA.day.gym)return DATA.prefs.time;const g=tmin(DATA.day.gym);return g<570?'am':g<840?'mid':'pm'}
+function slotHour(k){if(DATA.day&&DATA.day.gym&&(k==='pre'||k==='post')){const g=tmin(DATA.day.gym)/60;return k==='pre'?g-1.25:g+1.6}return SLOTS[k][1]}
 function slotPlan(t,n,time){
   const tr=t!=='rest';
   if(!tr)return n<=3?[['b',.3],['l',.35],['d',.35]]:n>=5?[['b',.22],['s',.1],['l',.26],['d',.28],['s2',.14]]:[['b',.25],['l',.3],['s',.15],['d',.3]];
@@ -993,9 +1115,9 @@ function qty(k,g){const o=FOODS[k][5];if(o.u){const n=Math.round(g/o.u[1]);retur
 function slotOf(f,plan){if(f.slot)return f.slot;const n=String(f.name).toLowerCase(),keys=plan.map(p=>p[0]);
   const by=[['breakfast','b'],['lunch','l'],['dinner','d'],['pre','pre'],['post','post'],['snack','s']].find(([w])=>n.includes(w));
   if(by&&keys.includes(by[1]))return by[1];if(by&&by[1]==='s'&&keys.includes('s2'))return's2';
-  const h=new Date(f.t||Date.now()).getHours()+new Date(f.t||Date.now()).getMinutes()/60;let best=keys[0];keys.forEach(k=>{if(SLOTS[k][1]-1<=h)best=k});return best}
+  const h=new Date(f.t||Date.now()).getHours()+new Date(f.t||Date.now()).getMinutes()/60;let best=keys[0];keys.slice().sort((a,b)=>slotHour(a)-slotHour(b)).forEach(k=>{if(slotHour(k)-1<=h)best=k});return best}
 function dayPlan(dk){
-  const T=targets(dk),P=DATA.prefs,plan=slotPlan(T.E.D.t,P.meals,P.time),eaten=dayFood(dk),used=new Set(),out=[];
+  const T=targets(dk),P=DATA.prefs,plan=slotPlan(T.E.D.t,P.meals,trainTime()),eaten=dayFood(dk),used=new Set(),out=[];
   if(!T.kcal||!T.prot)return{T,plan,slots:[]};
   const done={};eaten.forEach(f=>{const s=slotOf(f,plan);(done[s]=done[s]||[]).push(f)});
   const eatK=sumF(eaten,'kcal'),eatP=sumF(eaten,'p'),open=plan.filter(([k])=>!done[k]),share=open.reduce((a,[,s])=>a+s,0)||1;
@@ -1008,20 +1130,20 @@ function dayPlan(dk){
 
 let pendSlot=null;
 const PREF_AVOID=[['red','Red meat'],['fish','Fish and seafood'],['dairy','Dairy'],['egg','Eggs'],['veg','All meat and fish']];
-function renderPlan(){
+function renderFuel(){
   const dk=fDay,isT=dk===dkey(today),DP=dayPlan(dk),T=DP.T,B=T.B,u=U(),D=T.E.D,P=DATA.prefs;
   if(!T.kcal){$('fPlan').innerHTML='<div class="empty">Log a weigh-in (or a Renpho scan) and your daily calorie target and meal plan appear here.</div>';return}
-  const src=D.hasL||D.hasC?'from your synced workouts':D.set?'you picked this':D.guess?'guessed from the same day last week. Tap to change':'';
+  const src=D.hasL||D.hasC?'from your synced workouts':D.set?'you picked this':D.guess?'from your gym days in My day. Tap to change':'';
   const chips=Object.entries(DAYT).map(([k,n])=>`<button type="button" class="dchip${D.t===k?' on':''}" data-dt="${k}">${n}</button>`).join('');
   const row=(a,b,c)=>`<div><span>${a}</span><span class="num">${b}</span></div>${c?`<div class="why">${c}</div>`:''}`;
   const sg=v=>(v>=0?'+':'−')+Math.abs(Math.round(v)).toLocaleString();
   const parts=T.E.parts.map(p=>`${esc(p.name)}${p.done?' (done)':''}: ${sg(p.kcal)}`).join('<br>');
   const brk=`<div class="brk">${row('Baseline, no exercise',Math.round(B.base).toLocaleString(),'From '+esc(B.src)+'.')}
-    ${row(D.t==='rest'?'Exercise today':'Exercise today',sg(T.E.kcal),parts||'Nothing logged or planned. Pick Lifting or Cardio above if you are training later.')}
+    ${row('Exercise '+(isT?'today':'that day'),sg(T.E.kcal),(parts||'Nothing logged or planned. Pick Lifting or Cardio above if you are training later.')+(T.E.capped?'<br>Held at '+EX_CAP.toLocaleString()+' kcal, so one very big day does not swing your plan.':''))}
     ${row('Goal pace',sg(B.pace),esc(B.gr[3]||'steady'))}
     ${B.corr?row('Weight-trend check',sg(B.corr),esc(B.corrWhy)+'.'):''}${B.guard?row('Scan check',sg(B.guard),esc(B.guardWhy)+'.'):''}
     ${T.custom?row('Your own number','set','You set your own calories or protein in Edit my goal; exercise is still added on top.'):''}
-    <div class="tot"><span>Target</span><span class="num">${T.kcal.toLocaleString()} kcal</span></div></div>`;
+    <div class="tot"><span>Target</span><span class="num">${T.kcal.toLocaleString()} kcal</span></div><div class="why">Each workout is counted once. Steps are not added on top, because everyday movement is already in the baseline. Sleep and readiness never change your food. If you are still hungry or your energy drops, eat more; this is an estimate.</div></div>`;
   const eat=dayFood(dk),eC=sumF(eat,'c'),eF=sumF(eat,'f');
   let meals='';
   if(isT){meals=DP.slots.map(s=>{const nm=SLOTS[s.k][0];
@@ -1039,17 +1161,16 @@ function renderPlan(){
     <div class="tgt"><div><div class="num big3">${T.kcal.toLocaleString()}</div><div class="sub">kcal ${esc(DAYT[D.t].toLowerCase())}</div></div>
       <div class="macros"><span><b>${T.prot}</b> g protein<i>${sumF(eat,'p')} eaten</i></span><span><b>${T.carb}</b> g carbs<i>${eC} eaten</i></span><span><b>${T.fat}</b> g fat<i>${eF} eaten</i></span></div></div>
     <details class="whyd"><summary>Why this number</summary>${brk}</details>
-    ${isT?`<p class="sub" style="margin:8px 0 4px">${status}</p><ul class="mplan">${meals}</ul>`:'<p class="sub">Meal suggestions show for today. Past days keep their target so you can compare.</p>'}
+    ${isT?`<p class="sub" style="margin:8px 0 4px">${status}</p><div class="row" style="margin:4px 0 8px"><a class="btn sm" href="https://claude.ai/artifact/4c3TtbVi9bSQrzJooWX3tf" target="_blank" rel="noopener">Photo of my fridge → meals</a><span class="sub">Opens Fridge Chef in Claude. Type in ${left>0?left.toLocaleString()+' kcal and '+leftP+' g protein':'what you need'}.</span></div><ul class="mplan">${meals}</ul>`:'<p class="sub">Meal suggestions show for today. Past days keep their target so you can compare.</p>'}
     <details class="whyd"><summary>Meal preferences</summary><div class="prefs">
       <label>Meals a day<select class="s" id="pMeals">${[3,4,5].map(n=>`<option${P.meals===n?' selected':''}>${n}</option>`).join('')}</select></label>
-      <label>I usually train<select class="s" id="pTime"><option value="am"${P.time==='am'?' selected':''}>in the morning</option><option value="mid"${P.time==='mid'?' selected':''}>midday</option><option value="pm"${P.time==='pm'?' selected':''}>in the evening</option></select></label>
+      <span class="sub">Meal times follow your gym time in My day (${esc(tfmt(tmin(DATA.day.gym)))}).</span>
       <div class="avoid"><span class="sub">Leave out</span>${PREF_AVOID.map(([k,n])=>`<label class="chk"><input type="checkbox" data-av="${k}"${P.avoid.includes(k)?' checked':''}> ${n}</label>`).join('')}</div></div></details>`;
   $('fPlan').querySelectorAll('[data-dt]').forEach(b=>b.addEventListener('click',()=>{DATA.dayType[dk]=b.dataset.dt;save();render()}));
-  $('fPlan').querySelectorAll('[data-ate]').forEach(b=>b.addEventListener('click',()=>{const s=DP.slots.find(x=>x.k===b.dataset.ate);if(!s)return;addFood({name:s.m.n,kcal:s.kcal,p:s.p,c:s.c,f:s.f,slot:s.k},'Logged '+s.m.n+'. The rest of the day was resized.')}));
+  $('fPlan').querySelectorAll('[data-ate]').forEach(b=>b.addEventListener('click',()=>{if(rollDay(true)){$('qaMsg').textContent='A new day has started, so the plan was refreshed. Tap the meal again.';return}const s=DP.slots.find(x=>x.k===b.dataset.ate);if(!s)return;addFood({name:s.m.n,kcal:s.kcal,p:s.p,c:s.c,f:s.f,slot:s.k},'Logged '+s.m.n+'. The rest of the day was resized.')}));
   $('fPlan').querySelectorAll('[data-swap]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.swap;DATA.swaps[dk]=DATA.swaps[dk]||{};DATA.swaps[dk][k]=(DATA.swaps[dk][k]||0)+1;save();renderFood()}));
   $('fPlan').querySelectorAll('[data-else]').forEach(b=>b.addEventListener('click',()=>{pendSlot=b.dataset.else;$('qaMsg').textContent='Type what you had for '+SLOTS[pendSlot][0].toLowerCase()+', then tap Add.';$('qaName').focus();$('qaForm').scrollIntoView({behavior:'smooth',block:'center'})}));
   $('pMeals').addEventListener('change',()=>{DATA.prefs.meals=+$('pMeals').value;save();renderFood();$('fPlan').querySelectorAll('.whyd')[1].open=true});
-  $('pTime').addEventListener('change',()=>{DATA.prefs.time=$('pTime').value;save();renderFood();$('fPlan').querySelectorAll('.whyd')[1].open=true});
   $('fPlan').querySelectorAll('[data-av]').forEach(c=>c.addEventListener('change',()=>{const k=c.dataset.av;DATA.prefs.avoid=DATA.prefs.avoid.filter(x=>x!==k);if(c.checked)DATA.prefs.avoid.push(k);save();renderFood();$('fPlan').querySelectorAll('.whyd')[1].open=true}));
 }
 
@@ -1091,11 +1212,21 @@ function renderFood(){
   else $('kwSvg').innerHTML=`<text x="0" y="40" font-size="14" fill="${css('--mute')}">Weight trend appears after a few weigh-ins.</text>`;
   const logged=vals.filter(v=>v>0).length,hit=prots.filter((p,i)=>vals[i]>0&&T.prot&&p>=T.prot*.95).length;
   $('foodNote').textContent=(T.kcal?'Your target changes every day: more on days you train, less on rest days. Workouts from Garmin and Lyfta arrive within the hour and raise the target on their own. Protein: about 0.9 g per lb of goal weight.':'Log a weigh-in to get calorie and protein targets.')+(logged?` Logged ${logged} of the last 30 days; protein target hit on ${hit}.`:'');
-  renderPlan();
+  renderFuel();
 }
+/* a page left open past midnight moves to the new day by itself */
+function rollDay(force){
+  const n=new Date();n.setHours(0,0,0,0);if(dkey(n)===dkey(today))return false;
+  const a=document.activeElement;if(!force&&((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||($('wVal')&&$('wVal').value)))return false;
+  const old=dkey(today);today=n;if(fDay===old)fDay=dkey(today);TB=null;
+  if($('sDate')){if($('sDate').value===old)$('sDate').value=dkey(today);$('sDate').max=dkey(today)}
+  DATA=normalize(DATA);render();return true;
+}
+setInterval(()=>rollDay(),30e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rollDay()});
 $('dPrev').addEventListener('click',()=>{fDay=dkey(addD(parseD(fDay),-1));renderFood()});
 $('dNext').addEventListener('click',()=>{if(fDay<dkey(today)){fDay=dkey(addD(parseD(fDay),1));renderFood()}});
-$('qaForm').addEventListener('submit',e=>{e.preventDefault();const name=$('qaName').value.trim()||'Food',kcal=num($('qaKcal').value),p=num($('qaP').value)||0;
+$('qaForm').addEventListener('submit',e=>{e.preventDefault();rollDay(true);const name=$('qaName').value.trim()||'Food',kcal=num($('qaKcal').value),p=num($('qaP').value)||0;
   if(kcal===null){$('qaMsg').textContent='Add the calories (a guess is fine).';$('qaKcal').focus();return}
   const item={name,kcal,p,c:num($('qaC').value),f:num($('qaF').value)};
   if($('qaSave').checked&&!DATA.meals.some(m=>m.name.toLowerCase()===name.toLowerCase()))DATA.meals.push({name,kcal:Math.round(kcal),p:Math.round(p),c:item.c||undefined,f:item.f||undefined});
@@ -1123,13 +1254,98 @@ function renderToday(){
   $('goWeigh').addEventListener('click',()=>setTimeout(()=>$('wVal')&&$('wVal').focus({preventScroll:true}),350));
 }
 
+/* ---------- activity today: what happened, what is planned, how fresh the data is ---------- */
+const agoTxt=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/6e4));return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+function freshness(){
+  if(DATA.garminSample)return['These steps are a made-up sample until your Garmin is connected.',false];
+  const G=GSTAT,okAt=G&&(G.lastOkAt||(!/error|failed|limited/.test(G.result||'')&&G.checkedAt)),nw=DATA.daily.filter(r=>r.steps!==undefined||r.sleepScore!==undefined||r.restingHr!==undefined).map(r=>r.date).pop();
+  if(!okAt&&!DATA.syncedAt)return['Garmin has not been checked yet.',true];
+  let s=okAt?'Last successful Garmin check: '+hm(okAt)+' ('+agoTxt(okAt)+').':'Last new Garmin data: '+hm(DATA.syncedAt)+' ('+agoTxt(DATA.syncedAt)+').',warn=false;
+  if(G&&/signin/.test(G.result||'')){s+=' Garmin needs you to sign in again (SETUP, "If something stops working").';warn=true}
+  else if(G&&/error|failed|limited/.test(G.result||'')){s+=' The latest try did not get through; it tries again every hour.';warn=true}
+  else if(okAt&&Date.now()-new Date(okAt)>5*36e5){s+=' That is longer than usual, so numbers may be behind.';warn=true}
+  if(nw!==dkey(today)){s+=' Nothing from your watch for today yet: open Garmin Connect on your phone to sync it.';warn=true}
+  return[s,warn];
+}
+let actMsg='';
+function renderAct(){
+  const dk=dkey(today),r=DATA.daily.find(x=>x.date===dk),st=r?num(r.steps):null,A=dayActs(dk),T=targets(),plan=T.E.parts.filter(p=>!p.done),kg=T.w||90;
+  const wk=DATA.daily.filter(x=>num(x.steps)!==null&&x.date<dk&&daysBetween(parseD(x.date),today)<=7).map(x=>+x.steps),avg=wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null,[fs,warn]=freshness();
+  const open=$('actSum').querySelector('details')?.open;
+  const li=A.map((a,i)=>`<li class="${a.off?'off':''}"><span class="st">${a.off?'Not counted':'Done ✓'}</span><span>${esc(a.name||a.type)}${a.durationMin?' · '+esc(Math.round(a.durationMin))+' min':''}${a.off?'':' · about '+Math.round(exKcal(a,kg)/10)*10+' kcal'}${a.source==='Manual'?' · added by you':''}</span><button class="x" type="button" data-act="${i}">${a.source==='Manual'?'Remove':a.off?'Count it':'Don\'t count'}</button></li>`)
+    .concat(plan.map(p=>`<li class="plan"><span class="st">Planned</span><span>${esc(p.name.replace(/^Planned /,'').replace(/^./,c=>c.toUpperCase()))} · about ${Math.round(p.kcal/10)*10} kcal</span><span></span></li>`)).join('');
+  $('actSum').innerHTML=`<div><h2>Steps today${DATA.garminSample?' <span class="tag">Sample</span>':''}</h2><div class="big2 num" style="font-size:30px">${st===null?'No data yet':st.toLocaleString()}</div><div class="sub">${avg!==null?'Usual day: '+avg.toLocaleString()+' (last '+wk.length+' day'+(wk.length>1?'s':'')+')':'Your daily average appears after a full day.'}</div></div>
+    <div><h2>Workouts today</h2><ul class="alist">${li||'<li><span class="st" style="color:var(--mute)">None yet</span><span class="sub">No workout recorded or planned today.</span><span></span></li>'}</ul></div>
+    <div class="fresh${warn?' warn':''}">${esc(fs)}</div>
+    <details${open?' open':''}><summary>Add a missed workout</summary><form class="prefs" id="mForm">
+      <label>Date<input type="date" class="s" id="mDate" value="${dk}" max="${dk}" required></label>
+      <label>Type<select class="s" id="mType"><option value="strength">Lifting</option><option value="walk">Walk</option><option value="run">Run</option><option value="ride">Ride</option><option value="cardio">Other cardio</option></select></label>
+      <label>Minutes<input type="number" class="s" id="mMin" min="1" max="600" inputmode="numeric" required style="width:6em"></label>
+      <label>Calories (optional)<input type="number" class="s" id="mCal" min="1" max="5000" inputmode="numeric" style="width:6em"></label>
+      <button class="btn sm" type="submit">Add workout</button></form><p class="note">If the same workout arrives later from Garmin or Lyfta, it replaces this one. "Don't count" keeps a workout in your log but leaves it, and that day, out of your calorie numbers.</p></details>
+    <span class="msg" role="status" id="actMsg">${esc(actMsg)}</span>`;
+  actMsg='';
+  $('actSum').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{const a=A[+b.dataset.act];
+    if(a.source==='Manual'){DATA.activities=DATA.activities.filter(x=>actKey(x)!==a.key);actMsg='Removed.'}else if(a.off){delete DATA.ignore[a.key];actMsg='Counted again.'}else{DATA.ignore[a.key]=1;actMsg='Left out of your calorie numbers.'}
+    save();render()}));
+  $('mForm').addEventListener('submit',e=>{e.preventDefault();const d=$('mDate').value,min=num($('mMin').value),cal=num($('mCal').value),t=$('mType').value;if(!d||!min||d>dkey(today))return;
+    const nm=$('mType').selectedOptions[0].textContent;DATA.activities.push({id:'manual-'+Date.now(),date:d,type:t,name:nm,durationMin:Math.round(min),...(cal?{calories:Math.round(cal)}:{}),source:'Manual'});DATA=normalize(DATA);
+    actMsg='Added '+nm.toLowerCase()+' on '+fmtShort(parseD(d))+'.'+(save()?'':' This browser would not store it, so it is lost on reload.');render()});
+}
+
+/* ---------- backup and restore: only what you entered; Garmin and Lyfta data come back by themselves ---------- */
+function backupData(){
+  const D=DATA,daily=D.daily.map(r=>{const o={date:r.date};if(r.wSrc!=='garmin'){if(num(r.weightKg)!==null)o.weightKg=r.weightKg;if(num(r.bodyFatPct)!==null)o.bodyFatPct=r.bodyFatPct}if(r.scan&&r.scan.src!=='garmin')o.scan=r.scan;return o}).filter(o=>Object.keys(o).length>1);
+  return{app:'body-lab',version:1,exportedAt:new Date().toISOString(),data:{units:D.units,goal:D.goal,daily,activities:D.activities.filter(a=>!a.synced),food:D.food,meals:D.meals,prefs:D.prefs,swaps:D.swaps,dayType:D.dayType,day:D.day,dayDone:D.dayDone,ignore:D.ignore}};
+}
+/* builds a clean copy field by field; anything unknown or malformed is dropped */
+function readBackup(text){
+  let b;try{b=JSON.parse(text)}catch(e){throw new Error('this is not a Body Lab backup file')}
+  if(!b||b.app!=='body-lab'||!b.data||typeof b.data!=='object')throw new Error('this is not a Body Lab backup file');
+  if(b.version!==1)throw new Error('it was made by a newer version of Body Lab');
+  const d=b.data,arr=v=>Array.isArray(v)?v:[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&dkey(parseD(v))===v,str=(v,n=80)=>typeof v==='string'?v.slice(0,n):'',N=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi?v:undefined,time=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||''),strip=o=>{for(const k in o)if(o[k]===undefined)delete o[k];return o},one=(v,L)=>L.includes(v)?v:undefined;
+  const meal=f=>strip({name:str(f.name)||'Food',kcal:N(f.kcal,0,20000),p:N(f.p,0,2000),c:N(f.c,0,3000),f:N(f.f,0,2000)}),days=(o,fn)=>{const r={};for(const[k,v]of Object.entries(obj(o)))if(day(k)){const x=fn(v);if(x!==undefined)r[k]=x}return r};
+  const g=obj(d.goal),p=obj(d.prefs),c=obj(d.day),wd=v=>arr(v).filter(n=>Number.isInteger(n)&&n>=0&&n<7);
+  let raw=0,o={units:d.units==='kg'?'kg':'lb',
+    goal:strip({type:one(g.type,['build','recomp','cut'])||'recomp',lowKg:N(g.lowKg,25,320)??null,highKg:N(g.highKg,25,320)??null,daysPerWeek:N(g.daysPerWeek,1,7)||5,kcalT:N(g.kcalT,1000,6000)??null,protT:N(g.protT,40,400)??null}),
+    daily:arr(d.daily).filter(r=>r&&day(r.date)).map(r=>{const s={};for(const[k,,] of SF)if(!['weightKg','bodyFatPct'].includes(k)&&N(obj(r.scan)[k],0,10000)!==undefined)s[k]=r.scan[k];return strip({date:r.date,weightKg:N(r.weightKg,25,320),bodyFatPct:N(r.bodyFatPct,2,75),scan:Object.keys(s).length?{...s,src:str(r.scan.src,12)||'manual'}:undefined})}).filter(r=>Object.keys(r).length>1),
+    activities:arr(d.activities).filter(a=>a&&day(a.date)).map(a=>strip({id:str(a.id,60)||undefined,date:a.date,type:one(a.type,['strength','run','walk','ride','cardio'])||'cardio',name:str(a.name,120)||'Workout',durationMin:N(a.durationMin,0,2000),calories:N(a.calories,0,20000),source:one(a.source,['Hevy','Lyfta','Manual'])||'Manual',sets:Array.isArray(a.sets)?a.sets.filter(s=>s&&str(s.exercise,120)).map(s=>strip({exercise:str(s.exercise,120),reps:N(s.reps,0,5000)??0,weightKg:N(s.weightKg,0,2000)??0,fail:s.fail===true||undefined})):undefined})),
+    food:arr(d.food).filter(f=>f&&day(f.date)&&N(f.kcal,0,20000)!==undefined).map((f,i)=>strip({id:/^[\w-]{1,40}$/.test(f.id||'')?f.id:'r'+Date.now()+'-'+i,date:f.date,slot:one(f.slot,Object.keys(SLOTS)),...meal(f),t:N(f.t,0,1e14),src:str(f.src,20)||undefined})),
+    meals:arr(d.meals).filter(m=>m&&N(m.kcal,0,20000)!==undefined).map(meal),
+    prefs:{meals:one(p.meals,[3,4,5])||4,time:one(p.time,['am','mid','pm'])||'pm',avoid:arr(p.avoid).filter(x=>PREF_AVOID.some(a=>a[0]===x))},
+    swaps:days(d.swaps,v=>{const r={};for(const k in obj(v))if(SLOTS[k]&&N(v[k],0,1000)!==undefined)r[k]=v[k];return r}),dayType:days(d.dayType,v=>DAYT[v]?v:undefined),dayDone:days(d.dayDone,v=>arr(v).filter(x=>/^[\w-]{1,20}$/.test(x))),
+    day:{wake:time(c.wake)?c.wake:'06:30',gym:time(c.gym)?c.gym:'10:30',sleepH:N(c.sleepH,5,11)||8,gymDays:Array.isArray(c.gymDays)?wd(c.gymDays):[1,2,3,4,5],carDays:wd(c.carDays),items:arr(c.items).filter(x=>x&&time(x.time)&&str(x.text)).slice(0,4).map(x=>({time:x.time,text:str(x.text)})),focus:str(c.focus,40)},
+    ignore:Object.fromEntries(Object.keys(obj(d.ignore)).filter(k=>k.length<200).slice(0,2000).map(k=>[k,1]))};
+  ['daily','activities','food','meals'].forEach(k=>raw+=arr(d[k]).length-o[k].length);
+  return{o,skipped:raw,at:isNaN(new Date(b.exportedAt))?null:b.exportedAt};
+}
+/* puts your entries in place and keeps the Garmin/Lyfta data that is already on this page */
+function useBackup(o){
+  const old=DATA;old.daily.forEach(r=>{let n=null;const get=()=>n||(n=o.daily.find(x=>x.date===r.date))||(o.daily.push(n={date:r.date}),n);GKEYS.forEach(k=>{if(r[k]!==undefined)get()[k]=r[k]});
+    if(r.wSrc==='garmin'&&num(get().weightKg)===null){n.weightKg=r.weightKg;n.wSrc='garmin';if(r.bodyFatPct!==undefined&&n.bodyFatPct===undefined)n.bodyFatPct=r.bodyFatPct;if(r.scan&&r.scan.src==='garmin'&&!n.scan)n.scan=r.scan}});
+  o.activities=o.activities.concat(old.activities.filter(a=>a.synced));o.garminSample=old.garminSample;o.syncedAt=old.syncedAt;
+  DATA=normalize(o);$('fileUnit').value=U();const ok=save();render();return ok;
+}
+function bindBackup(){
+  const say=t=>{$('bkMsg').textContent=t},count=o=>{const n=(k,s)=>k+' '+s+(k===1?'':'s');return[n(o.food.length,'food entr').replace(/entrs$/,'entries').replace(/entr$/,'entry'),n(o.meals.length,'saved meal'),n(o.daily.filter(r=>r.weightKg!==undefined).length,'weigh-in'),n(o.daily.filter(r=>r.scan).length,'scan'),n(o.activities.length,'imported or added workout')].join(', ')};
+  $('bkSave').addEventListener('click',async()=>{const b=backupData(),name='body-lab-backup-'+dkey(new Date())+'.json',f=new File([JSON.stringify(b)],name,{type:'application/json'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});say('Backup made: '+count(b.data)+'. Keep it somewhere private.')}catch(e){say(e&&e.name==='AbortError'?'Backup cancelled. Nothing was saved.':'Could not open the share sheet. Try again.')}return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);say('Backup downloaded: '+count(b.data)+'. Keep it somewhere private.')});
+  $('bkFile').addEventListener('change',async()=>{const f=$('bkFile').files[0];$('bkFile').value='';if(!f)return;$('bkAsk').textContent='';say('');
+    let r;try{if(f.size>30e6)throw new Error('the file is too big');r=readBackup(await f.text())}catch(e){say('Could not use '+f.name+': '+e.message+'. Nothing was changed.');return}
+    $('bkAsk').innerHTML=`<div class="verdict"><b>Restore this backup${r.at?' from '+esc(hm(r.at)):''}?</b><br>It has ${esc(count(r.o))}, plus your goal, schedule and food preferences.${r.skipped?' '+r.skipped+' damaged entries will be skipped.':''}<br>It <b>replaces</b> what you entered on this device (${esc(count(backupData().data))}). Garmin data and automatically synced workouts stay.<div class="row"><button class="btn pri" type="button" id="bkYes">Restore</button><button class="btn" type="button" id="bkNo">Cancel</button></div></div>`;
+    $('bkNo').addEventListener('click',()=>{$('bkAsk').textContent='';say('Cancelled. Nothing was changed.')});
+    $('bkYes').addEventListener('click',()=>{const before=JSON.stringify(DATA),ok=useBackup(r.o);$('bkAsk').innerHTML='<button class="btn" type="button" id="bkUndo">Undo restore</button>';say(ok?'Restored.':'Restored for now, but this browser would not store it.');
+      $('bkUndo').addEventListener('click',()=>{DATA=normalize(JSON.parse(before));save();render();$('bkAsk').textContent='';say('Put back the way it was.')})})});
+}
+
 /* ---------- render ---------- */
 function render(){
   TB=null;const D=DATA,C=comp(),G=D.goal,gl=GOALS[G.type]||GOALS.build,u=U(),rd=refDay();
   document.querySelectorAll('.sampleTag').forEach(t=>t.style.display=D.garminSample?'':'none');
   document.querySelectorAll('.uLbl').forEach(t=>t.textContent=u);
   const st=strength(),first=st.length?parseD(st[st.length-1].date):null;
-  $('sync').textContent=(SRC==='garmin'&&D.syncedAt?'Garmin synced '+new Date(D.syncedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · ':'')+(st.length?`Lifting log: ${st.length} sessions from ${fmtShort(first)} to ${fmtShort(parseD(st[0].date))}`:'No workouts imported yet')+(D.garminSample?' · Sleep, HRV and other cards marked Sample are made up until your Garmin is connected.':'')
+  $('sync').textContent=(SRC==='garmin'?garminLine()+' · ':'')+(st.length?`Lifting log: ${st.length} sessions from ${fmtShort(first)} to ${fmtShort(parseD(st[0].date))}`:'No workouts imported yet')+(D.garminSample?' · Sleep, HRV and other cards marked Sample are made up until your Garmin is connected.':'')
   /* body composition */
   const ch=(v,good)=>v===null?'':`<span style="color:var(${(good?v>=0:v<=0)?'--teal':'--gold'})">${sgn(r1(v))}</span>`;
   if(C.recent.length){
@@ -1191,7 +1407,7 @@ function render(){
   /* sessions table */
   $('runs').tBodies[0].innerHTML=D.activities.slice(0,10).map(x=>{const sets=Array.isArray(x.sets)?x.sets:[];const vol=sets.reduce((a,s)=>a+(+s.weightKg||0)*(+s.reps||0),0);const top=sets.reduce((b,s)=>e1rm(s)>(b?e1rm(b):0)?s:b,null);
     return`<tr><td>${esc(fmtShort(parseD(x.date)))}</td><td>${esc(x.name||x.type)}</td><td class="n">${sets.length||''}</td><td class="n">${vol?Math.round(W(vol)).toLocaleString()+' '+u:x.distanceKm?(u==='lb'?(x.distanceKm*0.621371).toFixed(1)+' mi':(+x.distanceKm).toFixed(1)+' km'):''}</td><td>${top?esc(top.exercise)+' '+Math.round(W(top.weightKg))+' × '+esc(top.reps):''}</td><td class="n">${x.durationMin?esc(Math.round(x.durationMin))+' min':''}</td></tr>`}).join('')||'<tr><td colspan="6">No sessions yet.</td></tr>';
-  renderRadar();renderBody();renderPlan();renderFood();renderToday();
+  renderRadar();renderBody();renderPlan();renderFood();renderToday();renderAct();renderDay();
   $('json').value=JSON.stringify(D,null,1);
 }
 function renderRadar(){
@@ -1231,11 +1447,16 @@ const themeMO=new MutationObserver(()=>render());themeMO.observe(document.docume
 const setSkin=k=>{k=k==='jade'?'jade':'gold';document.documentElement.dataset.skin=k;document.querySelectorAll('.skin button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===k)))};
 setSkin(store.get('bodylab.skin'));
 document.querySelectorAll('.skin button').forEach(b=>b.addEventListener('click',()=>{setSkin(b.dataset.skin);store.set('bodylab.skin',b.dataset.skin);render()}));
-bindScans();loadData();$('fileUnit').value=U();render();
+bindScans();bindBackup();loadData();$('fileUnit').value=U();render();takeHashMeals();window.addEventListener('hashchange',takeHashMeals);
 /* ---------- Garmin sync: data.enc published beside this page by the GitHub job ---------- */
-const GKEYS=['sleepScore','hrv','restingHr','bodyBattery','trainingReadiness','vo2max','kcalOut'];
 const b64u=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function openBox(text,pass){const b=JSON.parse(text);const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+/* The passphrase itself is never stored. The browser keeps a key made from it that cannot be read back out, only used on this device. */
+const passKey=pass=>crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+const keyDB=(mode,fn)=>new Promise((res,rej)=>{const q=indexedDB.open('bodylab-keys',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>rej(q.error);q.onsuccess=()=>{const db=q.result;try{const t=db.transaction('k',mode),r=fn(t.objectStore('k'));t.oncomplete=()=>{db.close();res(r.result)};t.onerror=t.onabort=()=>{db.close();rej(t.error)}}catch(e){db.close();rej(e)}}});
+const getKey=()=>keyDB('readonly',s=>s.get('sync')).catch(()=>null);
+const putKey=async k=>{try{await keyDB('readwrite',s=>s.put(k,'sync'));return !!(await getKey())}catch(e){return false}};
+let memKey=null;
+async function openBox(text,base){const b=JSON.parse(text);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u(b.salt),iterations:b.iter||310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(b.iv)},key,b64u(b.ct))))}
 function applyGarmin(g){
@@ -1248,20 +1469,36 @@ function applyGarmin(g){
   const sy=(g.activities||[]).filter(a=>a&&a.date),skey=new Set(sy.filter(a=>a.type==='strength').map(a=>a.date+'|'+String(a.name).toLowerCase()));
   DATA.activities=DATA.activities.filter(a=>!a.synced&&a.source!=='Garmin'&&!(a.type==='strength'&&skey.has(a.date+'|'+String(a.name).toLowerCase()))).concat(sy.map(a=>({...a,synced:true,source:a.source||'Garmin'})));
   DATA.garminSample=false;DATA.syncedAt=g.syncedAt||DATA.syncedAt;DATA=normalize(DATA);save();SRC='garmin';render();
-  $('syncState').textContent='Connected. Last new Garmin data: '+(g.syncedAt?new Date(g.syncedAt).toLocaleString():'unknown')+'.';$('forget').hidden=false;
+  $('syncState').textContent='Connected. Last new Garmin data: '+(g.syncedAt?new Date(g.syncedAt).toLocaleString():'unknown')+'.'+keyNote;$('forget').hidden=false;
 }
 let boxText=null;
-async function tryUnlock(pass,remember){try{const g=await openBox(boxText,pass);if(remember)store.set('bodylab.pass',pass);$('unlock').hidden=true;applyGarmin(g);return true}catch(e){return false}}
+let keyNote='';
+async function tryUnlock(base,remember){let g;try{g=await openBox(boxText,base)}catch(e){return false}
+  memKey=base;if(remember)keyNote=await putKey(base)?'':' This browser can\'t keep the unlock key, so it asks for the passphrase each time you open the page.';
+  $('unlock').hidden=true;applyGarmin(g);return true}
+function garminLine(){
+  const nw=DATA.daily.filter(r=>r.sleepScore!==undefined||r.restingHr!==undefined).map(r=>r.date).pop(),td=dkey(today);
+  let s=GSTAT&&GSTAT.checkedAt?'Garmin checked '+hm(GSTAT.checkedAt):DATA.syncedAt?'Garmin synced '+hm(DATA.syncedAt):'Garmin connected';
+  if(GSTAT&&/error|failed|limited/.test(GSTAT.result))s+=' (the last try did not get through)';
+  s+=' · newest watch data: '+(!nw?'none yet':nw===td?'today':fmtShort(parseD(nw)));
+  if(nw&&nw<td&&new Date().getHours()>=9)s+='. Your watch has not sent today\'s data to Garmin Connect yet: open the Garmin Connect app on your phone so it syncs, and it shows up here within the hour';
+  return s;
+}
 async function pullGarmin(){
+  lastPull=Date.now();
+  try{const s=await fetch('status.json',{cache:'no-store'});if(s.ok)GSTAT=await s.json()}catch(e){}
   let r;try{r=await fetch('data.enc',{cache:'no-store'})}catch(e){return}
   if(!r.ok)return;boxText=await r.text();
   if(!window.crypto||!crypto.subtle){$('syncState').textContent='This browser can\'t unlock the data (needs an https page).';return}
-  const saved=store.get('bodylab.pass');
-  if(saved&&await tryUnlock(saved,false))return;
+  const old=store.get('bodylab.pass');                       /* earlier versions kept the passphrase as plain text: turn it into a key, then erase it */
+  if(old!==null){const ok=await tryUnlock(await passKey(old),true);store.del('bodylab.pass');if(ok)return}
+  const key=memKey||await getKey();
+  if(key&&await tryUnlock(key,false))return;
   $('unlock').hidden=false;
 }
-$('unlockForm').addEventListener('submit',async e=>{e.preventDefault();$('unlockMsg').textContent='Unlocking…';const ok=await tryUnlock($('passIn').value,true);$('unlockMsg').textContent=ok?'':'That passphrase didn\'t work. Check it and try again.';if(ok)$('passIn').value=''});
-$('forget').addEventListener('click',()=>{store.del('bodylab.pass');$('forget').hidden=true;$('syncState').textContent='Passphrase forgotten on this device.';});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastPull>5*60e3&&location.protocol==='https:')pullGarmin()});
+$('unlockForm').addEventListener('submit',async e=>{e.preventDefault();$('unlockMsg').textContent='Unlocking…';const ok=await tryUnlock(await passKey($('passIn').value),true);$('unlockMsg').textContent=ok?'':'That passphrase didn\'t work. Check it and try again.';if(ok)$('passIn').value=''});
+$('forget').addEventListener('click',()=>{store.del('bodylab.pass');memKey=null;keyDB('readwrite',s=>s.delete('sync')).catch(()=>{});$('forget').hidden=true;$('syncState').textContent='Passphrase forgotten on this device.';});
 if(/^https?:$/.test(location.protocol)&&!/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)){pullGarmin();setInterval(pullGarmin,10*60*1000)}
 }
 </script>

@@ -10,6 +10,7 @@ Run locally to test:  SYNC_PASSPHRASE='...' python sync.py
 """
 import datetime as dt
 import json
+import logging
 import os
 import pathlib
 import sys
@@ -23,7 +24,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 TOKENS, DATA = HERE / "tokens.enc", HERE / "data.enc"
 KEEP_DAYS = 120        # history kept in data.enc
 RECENT_DAYS = 3        # always refreshed (sleep and HRV land the next morning)
-BACKFILL_PER_RUN = 10  # older missing days fetched per run, up to KEEP_DAYS
+BACKFILL_PER_RUN = 10  # older unfinished days fetched per run, up to KEEP_DAYS
+MAX_TRIES = 5          # after this many failed tries an older day is left as it is
 PAUSE = 0.4            # seconds between Garmin calls, to stay polite
 STRENGTH = {"strength_training", "indoor_strength", "hiit"}  # logged in Hevy/Lyfta instead
 LB = 2.20462
@@ -42,17 +44,62 @@ def dig(obj, *path):
     return obj
 
 
+logging.getLogger("garminconnect").setLevel(logging.CRITICAL)  # run logs are public; its messages can include the profile name
+
+STATS = {"ok": 0, "failed": 0, "errors": []}
+
+
+def err_code(e) -> str:
+    """A short fixed code. Garmin's full error text can contain the profile name, and logs and status.json are public."""
+    name = type(e).__name__
+    status = getattr(getattr(e, "response", None), "status_code", None)
+    if "Authentication" in name or status in (401, 403):
+        return "auth"
+    if "TooManyRequests" in name or status == 429:
+        return "rate-limit"
+    if isinstance(status, int):
+        return f"http-{status}"
+    return "network" if "Connection" in name or "Timeout" in name else "unexpected-reply"
+
+
 def call(fn, *args):
-    """One Garmin call; a missing day or odd response is skipped, not fatal."""
-    from garminconnect import GarminConnectAuthenticationError, GarminConnectTooManyRequestsError
+    """One Garmin call; a missing day or odd response is skipped, not fatal, but counted."""
+    from garminconnect import GarminConnectAuthenticationError, GarminConnectNotFoundError, GarminConnectTooManyRequestsError
     time.sleep(PAUSE)
     try:
-        return fn(*args)
+        res = fn(*args)
+        STATS["ok"] += 1
+        return res
     except (GarminConnectAuthenticationError, GarminConnectTooManyRequestsError):
         raise
-    except Exception as e:  # noqa: BLE001
-        print(f"  skipped {getattr(fn, '__name__', fn)}{args}: {type(e).__name__}", file=sys.stderr)
+    except GarminConnectNotFoundError:
+        STATS["ok"] += 1  # Garmin answered: there is nothing for that day
         return None
+    except Exception as e:  # noqa: BLE001
+        STATS["failed"] += 1
+        msg = err_code(e)
+        if msg not in STATS["errors"]:
+            STATS["errors"].append(msg)
+        print(f"  skipped {getattr(fn, '__name__', fn)}{args}: {msg}", file=sys.stderr)
+        return None
+
+
+def write_status(result: str, note: str = "") -> None:
+    """status.json is NOT encrypted: it holds only times and counts, so the page can say when Garmin was last checked."""
+    import subprocess
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    path = HERE / "status.json"
+    try:
+        last_ok = json.loads(path.read_text()).get("lastOkAt")
+    except (OSError, ValueError, AttributeError):
+        last_ok = None
+    if result in ("new-data", "no-new-data"):
+        last_ok = now
+    st = {"checkedAt": now, "lastOkAt": last_ok, "result": result,
+          "garminCallsOk": STATS["ok"], "garminCallsFailed": STATS["failed"], "codes": note}
+    path.write_text(json.dumps(st, indent=1))
+    # stage it here so the workflow's existing commit step picks it up (no workflow edit needed)
+    subprocess.run(["git", "add", "status.json"], check=False)
 
 
 def day_metrics(g, d: str) -> dict:
@@ -69,6 +116,9 @@ def day_metrics(g, d: str) -> dict:
     v = dig(summary, "restingHeartRate")
     if v:
         row["restingHr"] = v
+    v = dig(summary, "totalSteps")
+    if v is not None:
+        row["steps"] = int(v)  # 0 is a real zero; a missing value stays missing
     v = dig(summary, "totalKilocalories")
     if v and d != dt.date.today().isoformat():  # only full days
         row["kcalOut"] = round(v)
@@ -113,9 +163,23 @@ def weigh_ins(g, start: str, end: str) -> dict:
     return out
 
 
-def activities(g, start: str, end: str) -> list:
+def watch_lifts(found: list) -> dict:
+    """Per day, the calories and minutes of strength sessions recorded on the watch.
+    The exercises come from Hevy/Lyfta, so these are kept apart and never shown as a second workout."""
+    out = {}
+    for a in found:
+        key = (dig(a, "activityType", "typeKey") or "").lower()
+        d = str(a.get("startTimeLocal", ""))[:10]
+        if key in STRENGTH and d and a.get("calories"):
+            r = out.setdefault(d, {"liftKcal": 0, "liftMin": 0})
+            r["liftKcal"] += round(a["calories"])
+            r["liftMin"] += round((a.get("duration") or 0) / 60)
+    return out
+
+
+def activities(found: list) -> list:
     out = []
-    for a in call(g.get_activities_by_date, start, end) or []:
+    for a in found:
         key = (dig(a, "activityType", "typeKey") or "other").lower()
         if key in STRENGTH:
             continue
@@ -187,35 +251,68 @@ def main():
         sys.exit("SYNC_PASSPHRASE is not set (add it under Settings, Secrets and variables, Actions).")
     if not TOKENS.exists():
         sys.exit("tokens.enc is missing: run setup_login.py on your computer and upload it.")
-    from garminconnect import Garmin, GarminConnectAuthenticationError
+    from garminconnect import Garmin, GarminConnectAuthenticationError, GarminConnectTooManyRequestsError
 
     tokens = decrypt(TOKENS.read_text(), passphrase)["tokens"]
     g = Garmin()
     try:
         g.login(tokens)
     except GarminConnectAuthenticationError as e:
-        sys.exit(f"Garmin sign-in failed ({e}). Run setup_login.py again and upload the new tokens.enc.")
+        write_status("signin-failed", err_code(e))
+        sys.exit(f"Garmin sign-in failed ({err_code(e)}). Run setup_login.py again and upload the new tokens.enc.")
 
     old = decrypt(DATA.read_text(), passphrase) if DATA.exists() else {"daily": [], "activities": []}
-    daily = {r["date"]: r for r in old.get("daily", []) if r.get("date")}
+    # copies: editing the old rows in place would hide the change from the "changed" check below
+    daily = {r["date"]: dict(r) for r in old.get("daily", []) if r.get("date")}
     today = dt.date.today()
     window = [(today - dt.timedelta(days=i)).isoformat() for i in range(KEEP_DAYS)]
-    todo = window[:RECENT_DAYS] + [d for d in window[RECENT_DAYS:] if d not in daily][:BACKFILL_PER_RUN]
+    # "done" is set once every request for an older day was answered; "tries" counts the runs that failed for it
+    older = [d for d in window[RECENT_DAYS:] if not daily.get(d, {}).get("done") and daily.get(d, {}).get("tries", 0) < MAX_TRIES]
+    older.sort(key=lambda d: daily.get(d, {}).get("tries", 0))  # untried days first, newest first within each group
+    todo = window[:RECENT_DAYS] + older[:BACKFILL_PER_RUN]
 
     print(f"Fetching {len(todo)} days")
-    for d in todo:
-        row = day_metrics(g, d)
-        if row:
-            daily.setdefault(d, {"date": d}).update(row)
-        else:
-            daily.setdefault(d, {"date": d})  # mark as tried so backfill moves on
-
-    for d, rec in weigh_ins(g, window[-1], window[0]).items():
-        daily.setdefault(d, {"date": d}).update(rec)
-
+    all_acts = bool(old.get("activitiesComplete"))  # the first run fetches the whole history, later runs the last 14 days
     acts = {a["id"]: a for a in old.get("activities", []) if a.get("id")}
-    for a in activities(g, window[13], window[0]):
-        acts[a["id"]] = a
+    limited, missed = False, []
+    try:
+        for d in todo:
+            failed_before = STATS["failed"]
+            got = day_metrics(g, d)
+            rec = daily.setdefault(d, {"date": d})
+            rec.update(got)
+            if d in window[:RECENT_DAYS]:
+                continue  # still filling in; fetched again next run
+            if STATS["failed"] == failed_before:
+                rec["done"] = 1
+                rec.pop("tries", None)
+            else:
+                missed.append(rec)
+        if STATS["ok"]:  # a full outage is not held against any day
+            for rec in missed:
+                rec["tries"] = rec.get("tries", 0) + 1
+
+        for d, rec in weigh_ins(g, window[-1], window[0]).items():
+            daily.setdefault(d, {"date": d}).update(rec)
+
+        start = window[13] if all_acts else window[-1]
+        found = call(g.get_activities_by_date, start, window[0])
+        if found is not None:  # None means the request failed, which is different from "no activities"
+            for a in activities(found):
+                acts[a["id"]] = a
+            lifts = watch_lifts(found)
+            for d, rec in daily.items():
+                if d >= start:
+                    rec.pop("liftKcal", None)
+                    rec.pop("liftMin", None)
+            for d, rec in lifts.items():
+                daily.setdefault(d, {"date": d}).update(rec)
+            all_acts = True
+    except GarminConnectTooManyRequestsError:
+        limited = True
+    except GarminConnectAuthenticationError as e:
+        write_status("signin-failed", err_code(e))
+        sys.exit("Garmin stopped accepting the sign-in. Run setup_login.py again and upload the new tokens.enc.")
 
     lyfta_key = os.environ.get("LYFTA_API_KEY", "").strip()
     if lyfta_key:
@@ -233,17 +330,29 @@ def main():
     cutoff = window[-1]
     out = {
         "source": "garmin",
+        "activitiesComplete": all_acts,
         "daily": sorted((r for d, r in daily.items() if d >= cutoff), key=lambda r: r["date"]),
         "activities": sorted((a for a in acts.values() if a["date"] >= cutoff), key=lambda a: a["date"], reverse=True),
     }
     # Only rewrite files that changed, so the repository stays small.
-    if {k: old.get(k) for k in out} != out:
+    changed = {k: old.get(k) for k in out} != out
+    if changed:
         out["syncedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         DATA.write_text(encrypt(out, passphrase))
-        have = sum(1 for r in out["daily"] if len(r) > 1)
+        have = sum(1 for r in out["daily"] if set(r) - {"date", "done", "tries"})
         print(f"New data: {have} days and {len(out['activities'])} activities saved.")
     else:
         print("No new data since the last run.")
+    newest = max((r["date"] for r in out["daily"] if r.get("sleepScore") is not None or r.get("restingHr") is not None), default="none")
+    print(f"Garmin calls: {STATS['ok']} answered, {STATS['failed']} failed. Newest day with watch data: {newest}.")
+    if STATS["failed"] and not STATS["ok"]:
+        write_status("garmin-error", "; ".join(STATS["errors"]))
+        sys.exit("Every Garmin request failed this run: " + "; ".join(STATS["errors"]))
+    if limited:
+        print("Garmin asked us to slow down, so this run stopped early. What it got is saved; the next run continues.")
+        write_status("rate-limited", "rate-limit")
+    else:
+        write_status("new-data" if changed else "no-new-data", "; ".join(STATS["errors"]))
     new_tokens = g.client.dumps()
     if new_tokens != tokens:
         TOKENS.write_text(encrypt({"tokens": new_tokens}, passphrase))
