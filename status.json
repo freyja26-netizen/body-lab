@@ -1,7 +1,7 @@
 {
- "checkedAt": "2026-12-31T17:58:17+00:00",
- "lastOkAt": "2026-12-31T17:58:17+00:00",
- "result": "new-data",
+ "checkedAt": "2026-12-31T19:05:19+00:00",
+ "lastOkAt": "2026-12-31T19:05:19+00:00",
+ "result": "no-new-data",
  "garminCallsOk": 17,
  "garminCallsFailed": 0,
  "codes": ""
